@@ -14,12 +14,13 @@
 
 
 | Student Name | School Email | GitHub Username |
-|    :---:     |     :---:     |     :---:       |
-| member1      |               |                 |
-| member2      |               |                 |
-| member3      |               |                 |
-| member4      |               |                 |
-| member5      |               |                 |
-| member6      |               |                 |
+|    :---:        |     :---:              |     :---:        |
+| Joe Bowen       | wbowen@sfu.edu         | josephb333       |
+| Guiran Liu      | gliu@sfsu.edu          | ​​GuiG2023         |
+| Bart Beltran    | bbeltran4@sfsu.edu     | BARTBELTRAN      |
+| Kyler Ayala     | ksimmonsayala@sfsu.edu | Kyler2424        |
+| Andres Pineda   | apineda2@sfsu.edu      | GoldenLazer      |
+| Marcelo Delgado | mdelgado9@sfsu.edu     | marcelodelgado07 |
+| Binrong Zhu     | bzhu2@sfsu.edu         | Binrongz         |
 
 ## NO code needs to be stored in the root of your repository. You may rename the application folder if you like to your team's application name. But all source code related to your team's application should be stored inside the application folder.
