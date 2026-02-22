@@ -1,0 +1,159 @@
+#root{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.page{
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.top-half{
+    min-height: 60vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-image: url("/Sf.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.picture-overlay{
+    width: 100%;
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    /*text-align: center;*/
+
+    background: rgba(0, 0, 0, 0.45);
+    color: white;
+    text-align: center;
+    padding: 24px 16px;
+}
+
+.title {
+    margin: 4px 0;
+    /*text-align: center;*/
+    font-size: 3rem;
+    font-weight: 800;
+}
+
+.subtitle {
+    margin: 2px 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.bottom-half{
+    width: 100%;
+    background: #FFCCCB;
+    display: flex;
+    justify-content: center;
+    padding: 48px 16px;
+}
+
+.section-inner {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    justify-content: center;
+}
+
+/* 3x3 grid box */
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 320px;
+    /*margin: 30px auto;*/
+}
+
+.grid-cell {
+    background-color: #222;
+    border: 1px solid #444;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.grid-button {
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    font-size: 1.1em;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: white;
+}
+
+.grid-button:hover {
+    background-color: #333;
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+.middle-block {
+    width: 100%;
+    background: #000;
+    color: white;
+    padding: 48px 16px;
+    display: flex;
+    justify-content: center;
+}
+
+.middle-inner {
+    width: 100%;
+    max-width: 900px;
+    position: relative;
+    min-height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.section-label{
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.about-text{
+    max-width: 700px;
+    text-align: center;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    padding-top: 28px;
+}
+
+.team-inner {
+    width: 100%;
+    max-width: 900px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding-top: 32px;
+}
+
+.team-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: white;
+}
