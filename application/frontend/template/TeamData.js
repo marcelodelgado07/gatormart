@@ -63,7 +63,7 @@ to create seamless user experiences.`,
     bio: "Your bio goes here",
   },
   {
-    name: "Binrnog Zhu",
+    name: "Binrong Zhu",
     imageSrc: "/images/team/binrong.jpg",
     role: "Backend Engineer",
     bio: `I'm Binrong, a backend engineer passionate about building 
