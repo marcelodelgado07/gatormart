@@ -32,10 +32,12 @@ export const teamMembers = [
     our application remains stable, functional, and ready for demonstration.`
   },
   {
-    name: "Team Member 3",
-    imageSrc: "https://via.placeholder.com/300",
-    role: "Your Role",
-    bio: "Your bio goes here",
+    name: "Bart Beltran",
+    imageSrc: "/images/team/bart.jpeg",
+    role: "Frontend Lead",
+    bio: 'Hi, I am Bart. I am the front end lead for this particular project. I ' +
+        'enjoy collaborating with teams to get input and compare ideas to build' +
+        'something that is functionable. Just like what this project entails',
   },
   {
     name: "Guiran Liu",
