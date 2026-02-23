@@ -17,14 +17,12 @@
 
 export const teamMembers = [
   {
-    slug: "Team Member 1",
     name: "Team Member 1",
     imageSrc: "https://via.placeholder.com/300",
     role: "Your Role",
     bio: "Your bio goes here",
   },
   {
-    slug: "Kyler Simmons Ayala",
     name: "Kyler Simmons Ayala",
     imageSrc: "/images/team/Kyler.png",
     role: "Integration & Deployment Engineer",
@@ -34,7 +32,6 @@ export const teamMembers = [
     our application remains stable, functional, and ready for demonstration.`
   },
   {
-    slug: "Bart Beltran",
     name: "Bart Beltran",
     imageSrc: "/images/team/bart.jpeg",
     role: "Frontend Lead",
@@ -43,9 +40,8 @@ export const teamMembers = [
         'something that is functionable. Just like what this project entails',
   },
   {
-    slug: "Guiran Liu",
     name: "Guiran Liu",
-    imageSrc: "/images/team/guiran.jpg",
+    imageSrc: "/images/team/guiran.png",
     role: "Backend Lead",
     bio: `I'm Guiran, a backend developer with a passion for building
 scalable and efficient systems, specializing in Java and Python.
@@ -53,21 +49,20 @@ I enjoy solving complex problems and optimizing performance
 to create seamless user experiences.`,
   },
   {
-    slug: "Team Member 5",
-    name: "Team Member 5",
-    imageSrc: "https://via.placeholder.com/300",
-    role: "Your Role",
-    bio: "Your bio goes here",
+    name: "Andres Pineda",
+    imageSrc: "/images/team/Andres.jpg",
+    role: "GitHub Master & Integration",
+    bio: "I'm Andres I manage the Github and aid in the frontend backend integration."+
+	  "I enjoy building things that are useful to people and working with this group."+
+	  "I also enjoy cooking and making new types of dishes as well as playing super smash brothers.",
   },
   {
-    slug: "Team Member 6",
     name: "Team Member 6",
     imageSrc: "https://via.placeholder.com/300",
     role: "Your Role",
     bio: "Your bio goes here",
   },
   {
-    slug: "Binrong Zhu",
     name: "Binrong Zhu",
     imageSrc: "/images/team/binrong.jpg",
     role: "Backend Engineer",
