@@ -17,12 +17,14 @@
 
 export const teamMembers = [
   {
+    slug: "Team Member 1",
     name: "Team Member 1",
     imageSrc: "https://via.placeholder.com/300",
     role: "Your Role",
     bio: "Your bio goes here",
   },
   {
+    slug: "Kyler Simmons Ayala",
     name: "Kyler Simmons Ayala",
     imageSrc: "/images/team/Kyler.png",
     role: "Integration & Deployment Engineer",
@@ -32,6 +34,7 @@ export const teamMembers = [
     our application remains stable, functional, and ready for demonstration.`
   },
   {
+    slug: "Bart Beltran",
     name: "Bart Beltran",
     imageSrc: "/images/team/bart.jpeg",
     role: "Frontend Lead",
@@ -40,6 +43,7 @@ export const teamMembers = [
         'something that is functionable. Just like what this project entails',
   },
   {
+    slug: "Guiran Liu",
     name: "Guiran Liu",
     imageSrc: "/images/team/guiran.png",
     role: "Backend Lead",
@@ -49,6 +53,7 @@ I enjoy solving complex problems and optimizing performance
 to create seamless user experiences.`,
   },
   {
+    slug: "Andres Pineda",
     name: "Andres Pineda",
     imageSrc: "/images/team/Andres.jpg",
     role: "GitHub Master & Integration",
@@ -57,12 +62,14 @@ to create seamless user experiences.`,
 	  "I also enjoy cooking and making new types of dishes as well as playing super smash brothers.",
   },
   {
+    slug: "Team Member 6",
     name: "Team Member 6",
     imageSrc: "https://via.placeholder.com/300",
     role: "Your Role",
     bio: "Your bio goes here",
   },
   {
+    slug: "Binrong Zhu",
     name: "Binrong Zhu",
     imageSrc: "/images/team/binrong.jpg",
     role: "Backend Engineer",
