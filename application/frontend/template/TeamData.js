@@ -38,7 +38,10 @@ export const teamMembers = [
     name: "Guiran Liu",
     imageSrc: "/images/team/guiran.jpg",
     role: "Backend Lead",
-    bio: "Here we go! I'm Guiran, a backend developer with a passion for building scalable and efficient systems. I have experience in Python, Java, JavaScript, and I'm excited to contribute to our project by designing and implementing the backend architecture.",
+    bio: `I'm Guiran, a backend developer with a passion for building
+scalable and efficient systems, specializing in Java and Python.
+I enjoy solving complex problems and optimizing performance
+to create seamless user experiences.`,
   },
   {
     name: "Team Member 5",
