@@ -59,10 +59,14 @@ to create seamless user experiences.`,
     bio: "Your bio goes here",
   },
   {
-    name: "Team Member 7",
-    imageSrc: "https://via.placeholder.com/300",
-    role: "Your Role",
-    bio: "Your bio goes here",
+    name: "Binrnog Zhu",
+    imageSrc: "/images/team/binrong.jpg",
+    role: "Backend Engineer",
+    bio: `I'm Binrong, a backend engineer passionate about building 
+    reliable and scalable systems using Python and modern cloud technologies.
+    I enjoy designing clean APIs, optimizing system performance,
+    and turning complex requirements into efficient backend solutions.
+    I'm always eager to learn and improve to deliver robust and maintainable systems.`,
   },
+  
 ];
-
