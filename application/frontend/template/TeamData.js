@@ -35,10 +35,10 @@ export const teamMembers = [
     bio: "Your bio goes here",
   },
   {
-    name: "Team Member 4",
+    name: "Guiran Liu",
     imageSrc: "https://via.placeholder.com/300",
-    role: "Your Role",
-    bio: "Your bio goes here",
+    role: "Backend Lead",
+    bio: "Here we go! I'm Guiran, a backend developer with a passion for building scalable and efficient systems. I have experience in Python, Java, JavaScript, and I'm excited to contribute to our project by designing and implementing the backend architecture.",
   },
   {
     name: "Team Member 5",
