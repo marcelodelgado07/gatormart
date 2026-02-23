@@ -1,17 +1,21 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
+import { teamMembers } from "../../application/frontend/template/TeamData";
 import "../styles/Home.css";
 
 function Home() {
 
-    const teamMember = [
-        "Joe Bowen",
-        "Kyler Ayala",
-        "Bart Beltran",
-        "Guiran Liu",
-        "Marcelo Delgado",
-        "Andres Pineda",
-        "Binrong Zhu"
-    ];
+    // const teamMember = [
+    //     "Joe Bowen",
+    //     "Kyler Ayala",
+    //     "Bart Beltran",
+    //     "Guiran Liu",
+    //     "Marcelo Delgado",
+    //     "Andres Pineda",
+    //     "Binrong Zhu"
+    // ];
+
+    const navigate = useNavigate();
 
     return (
         <div className="page">
@@ -44,9 +48,12 @@ function Home() {
                 <div className="team-inner">
                     <div className="team-label">Meet the Team:</div>
                     <div className="grid-container">
-                        {teamMember.map((name) => (
-                            <div className="grid-cell" key={name}>
-                                <button className="grid-button">{name}</button>
+                        {teamMembers.map((member) => (
+                            <div className="grid-cell" key={member.slug}>
+                                <button className="grid-button"
+                                onClick={() => navigate(`/about/${member.slug}`)}>
+                                    {member.name}
+                                </button>
                             </div>
                         ))}
                     </div>
