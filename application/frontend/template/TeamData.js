@@ -23,10 +23,13 @@ export const teamMembers = [
     bio: "Your bio goes here",
   },
   {
-    name: "Team Member 2",
-    imageSrc: "https://via.placeholder.com/300",
-    role: "Your Role",
-    bio: "Your bio goes here",
+    name: "Kyler Simmons Ayala",
+    imageSrc: "/images/team/Kyler.png",
+    role: "Integration & Deployment Engineer",
+    bio: `Hi, I'm Kyler. I serve as the Integration & Deployment Engineer.
+    I focus on connecting frontend and backend components, verifying API 
+    functionality, and supporting deployment setup. My goal is to help ensure
+    our application remains stable, functional, and ready for demonstration.`
   },
   {
     name: "Team Member 3",
