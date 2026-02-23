@@ -49,10 +49,12 @@ I enjoy solving complex problems and optimizing performance
 to create seamless user experiences.`,
   },
   {
-    name: "Team Member 5",
-    imageSrc: "https://via.placeholder.com/300",
-    role: "Your Role",
-    bio: "Your bio goes here",
+    name: "Andres Pineda",
+    imageSrc: "/images/team/Andres.jpg",
+    role: "GitHub Master & Integration",
+    bio: "I'm Andres I manage the Github and aid in the frontend backend integration."+
+	  "I enjoy building things that are useful to people and working with this group."+
+	  "I also enjoy cooking and making new types of dishes as well as playing super smash brothers.",
   },
   {
     name: "Team Member 6",
