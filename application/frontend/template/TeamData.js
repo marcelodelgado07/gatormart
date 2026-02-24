@@ -62,11 +62,14 @@ to create seamless user experiences.`,
 	  "I also enjoy cooking and making new types of dishes as well as playing super smash brothers.",
   },
   {
-    slug: "Team Member 6",
-    name: "Team Member 6",
-    imageSrc: "https://via.placeholder.com/300",
-    role: "Your Role",
-    bio: "Your bio goes here",
+    slug: "Marcelo Delgado",
+    name: "Marcelo Delgado",
+    imageSrc: "/images/team/marcelo.png",
+    role: "Frontend Engineer",
+    bio: "Hello, my name is Marcelo. I am a frontend engineer who is passionate " +
+        "about creating experiences that are not only visually appealing but also " +
+        "intuitive and user friendly. I enjoy working in a team environment where " +
+        "I can learn from others and contribute my own ideas to create something great.",
   },
   {
     slug: "Binrong Zhu",
