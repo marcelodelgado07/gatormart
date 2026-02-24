@@ -17,11 +17,13 @@
 
 export const teamMembers = [
   {
-    slug: "Team Member 1",
-    name: "Team Member 1",
-    imageSrc: "https://via.placeholder.com/300",
-    role: "Your Role",
-    bio: "Your bio goes here",
+    slug: "Joseph Bowen",
+    name: "Joseph Bowen",
+    imageSrc: "/images/team/Fearless_Leader.jpg",
+    role: "Team Lead",
+    bio: 'Hello, My name is Joe. The team lead for this project. I help coordinate team' +
+    'efforts and ensure project goals are met. I enjoy collaborating with my team to ' +
+    'create innovative solutions and drive our project forward.'
   },
   {
     slug: "Kyler Simmons Ayala",
