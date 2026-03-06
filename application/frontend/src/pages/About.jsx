@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom";
-import { teamMembers } from "../../application/frontend/template/TeamData";
-import AboutCard from "../../application/frontend/template/AboutCard";
+import { teamMembers } from "../template/TeamData";
+import AboutCard from "../template/AboutCard";
 
 function About() {
     const { slug } = useParams();

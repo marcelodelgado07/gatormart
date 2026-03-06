@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { teamMembers } from "../../application/frontend/template/TeamData";
+import { teamMembers } from "../template/TeamData";
 import "../styles/Home.css";
 
 function Home() {
