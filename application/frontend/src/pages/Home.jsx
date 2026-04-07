@@ -5,16 +5,6 @@ import "../styles/Home.css";
 
 function Home() {
 
-    // const teamMember = [
-    //     "Joe Bowen",
-    //     "Kyler Ayala",
-    //     "Bart Beltran",
-    //     "Guiran Liu",
-    //     "Marcelo Delgado",
-    //     "Andres Pineda",
-    //     "Binrong Zhu"
-    // ];
-
     const navigate = useNavigate();
 
     return (
