@@ -172,7 +172,8 @@ def search_posts(category_id: int = None, keyword: str = None):
                     p.post_status,
                     p.created_at,
                     p.category_id,
-                    c.category_name
+                    c.category_name,
+                    CONCAT(p.item_title, ' ', p.item_description) AS searchspace
                 FROM posts p
                 JOIN categories c ON p.category_id = c.category_id
                 WHERE p.post_status = 'active'
@@ -188,7 +189,7 @@ def search_posts(category_id: int = None, keyword: str = None):
             # T3 / T4: Add keyword search if keyword is provided
             # CONCAT merges title and description into one searchable string
             if keyword:
-                sql += " AND CONCAT(p.item_title, ' ', p.item_description) LIKE %s"
+                sql += " HAVING searchspace LIKE %s"
                 params.append(f"%{keyword}%")
 
             # Always sort by newest first
