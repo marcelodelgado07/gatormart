@@ -37,3 +37,54 @@
 .app-content {
   margin-top: 60px;
 }
+
+.search-results-container {
+    padding: 20px;
+}
+
+.results-count {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.results-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.result-card {
+    display: flex;
+    gap: 20px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 15px;
+    background-color: white;
+}
+
+.result-image {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.result-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.result-info h3 {
+    margin: 0 0 10px 0;
+}
+
+.result-info p {
+    margin: 5px 0;
+}
+
+.price {
+    font-weight: bold;
+    font-size: 18px;
+}
