@@ -1,46 +1,49 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const Navbar = () => {
     const [query, setQuery] = useState("");
-    const [category, setCategory] = useState("All");
+    const [category, setCategory] = useState("");
+    const navigate = useNavigate();
 
-    const handleSearch = () => {
-        console.log("Searching:", query, "Category:", category);
+    const handleSearch = (e) => {
+        e.preventDefault();
         // Connect to api here
-    };
+        const params = new URLSearchParams(); 
 
-    const handleKeyDown = (e) => {
-        if (e.key === "Enter") {
-            handleSearch();
-        }
+        if (query.trim()) params.append("keyword", query.trim());
+        if (category) params.append("category_id", category);
+
+        navigate(`/search?${params.toString()}`);
     };
 
     return (
         <nav className="navbar">
             {/* Dropdown categories here */}
-            <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-            >
-                <option value="All">All</option>
-                <option value="Books">Books</option>
-                <option value="Furniture">Furniture</option>
-                <option value="Electronics">Electronics</option>
-            </select>
+            <form onSubmit={handleSearch}>
+                <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                >
+                    <option value="">All</option> {/* Value is equal to the backend's category ID */}
+                    <option value="1">Books</option>
+                    <option value="2">Electronics</option>
+                    <option value="3">Furniture</option>
+                </select>
 
-            {/* Search input */}
-            <input
-                type="text"
-                placeholder="Search listings..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={handleKeyDown}
-            />
+                {/* Search input */}
+                <input
+                    type="text"
+                    placeholder="Search listings..."
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                />
 
-            {/* Search Button */}
-            <button onClick={handleSearch}>
-                🔍
-            </button>
+                {/* Search Button */}
+                <button type="submit">
+                    🔍
+                </button>
+            </form>
         </nav>
     );
 };
