@@ -17,23 +17,21 @@ const Navbar = () => {
         navigate(`/search?${params.toString()}`);
     };
 
-    const handleKeyDown = (e) => {
-        if (e.key === "Enter") {
-            handleSearch();
-        }
+        navigate(`/search?${params.toString()}`);
     };
 
     return (
         <nav className="navbar">
             {/* Dropdown categories here */}
+            <form onSubmit={handleSearch}>
             <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
             >
                 <option value="">All</option> {/* Value is equal to the backend's category ID */}
                 <option value="1">Books</option>
-                <option value="2">Furniture</option>
-                <option value="3">Electronics</option>
+                <option value="2">Electronics</option>
+                <option value="3">Furniture</option>
             </select>
 
             {/* Search input */}
@@ -42,13 +40,13 @@ const Navbar = () => {
                 placeholder="Search listings..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={handleKeyDown}
             />
 
             {/* Search Button */}
             <button onClick={handleSearch}>
                 🔍
             </button>
+            </form>
         </nav>
     );
 };
