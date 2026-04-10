@@ -11,7 +11,7 @@ function SearchPage() {
     useEffect(() => {
         const fetchResults = async () => {
             const queryString = location.search;
-            const url = `http://127.0.0.1:8000/api/posts/search${queryString}`;
+            const url = `/api/posts/search${queryString}`;
 
             console.log("location.search:", location.search);
             console.log("fetching URL:", url);
