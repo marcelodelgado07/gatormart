@@ -5,17 +5,33 @@ import "../styles/Home.css";
 
 function Home() {
 
-    // const teamMember = [
-    //     "Joe Bowen",
-    //     "Kyler Ayala",
-    //     "Bart Beltran",
-    //     "Guiran Liu",
-    //     "Marcelo Delgado",
-    //     "Andres Pineda",
-    //     "Binrong Zhu"
-    // ];
-
     const navigate = useNavigate();
+
+// FAKE DATA FOR TESTING PURPOSES ONLY - DELETE THIS BEFORE CONNECTING TO BACKEND
+    const fakeResults = [
+        {
+            post_id: 1,
+            item_title: "Java Textbook",
+            item_description: "Used textbook in good condition",
+            item_price: 20,
+            image_url: "https://via.placeholder.com/150"
+        },
+        {
+            post_id: 2,
+            item_title: "Desk Chair",
+            item_description: "Comfortable chair for studying",
+            item_price: 35,
+            image_url: "https://via.placeholder.com/150"
+        },
+        {
+            post_id: 3,
+            item_title: "Laptop",
+            item_description: "Secondhand electronics item",
+            item_price: 250,
+            image_url: "https://via.placeholder.com/150"
+        }
+    ];
+// END OF FAKE DATA -------------------------------------------------------------
 
     return (
         <div className="page">
