@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 const Navbar = () => {
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState("");
+    const [unreadCount, setUnreadCount] = useState(3); // Mock data - will replace with API later
     const navigate = useNavigate();
 
     const handleSearch = (e) => {
@@ -44,6 +45,14 @@ const Navbar = () => {
                     🔍
                 </button>
             </form>
+
+            {/* Messages Tab with Badge */}
+            <Link to="/messages" className="navbar-messages-tab">
+                <span>Messages</span>
+                {unreadCount > 0 && (
+                    <span className="messages-badge">{unreadCount}</span>
+                )}
+            </Link>
         </nav>
     );
 };

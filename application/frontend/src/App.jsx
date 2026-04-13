@@ -12,8 +12,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import About from "./pages/About";
-import "./App.css";
 import SearchPage from "./pages/SearchPage";
+import MessagesPage from "./pages/MessagesPage";
+import "./App.css";
 
 function App () {
     return (
@@ -24,6 +25,7 @@ function App () {
                     <Route path="/" element={<Home />} />
                     <Route path="/about/:slug" element={<About />} />
                     <Route path="/search" element={<SearchPage />} />
+                    <Route path="/messages" element={<MessagesPage />} />
                 </Routes>
             </main>
         </BrowserRouter>
