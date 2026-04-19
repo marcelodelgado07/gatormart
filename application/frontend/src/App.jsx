@@ -14,6 +14,7 @@ import Home from "./pages/Home";
 import About from "./pages/About";
 import "./App.css";
 import SearchPage from "./pages/SearchPage";
+import CreatePost from "./pages/CreatePost";
 
 function App () {
     return (
@@ -24,6 +25,7 @@ function App () {
                     <Route path="/" element={<Home />} />
                     <Route path="/about/:slug" element={<About />} />
                     <Route path="/search" element={<SearchPage />} />
+                    <Route path="/create-post" element={<CreatePost />} />
                 </Routes>
             </main>
         </BrowserRouter>
