@@ -14,7 +14,7 @@ import Home from "./pages/Home";
 import About from "./pages/About";
 import "./App.css";
 import SearchPage from "./pages/SearchPage";
-
+import UserPage from "./pages/UserPage";
 function App () {
     return (
         <BrowserRouter>
@@ -24,6 +24,7 @@ function App () {
                     <Route path="/" element={<Home />} />
                     <Route path="/about/:slug" element={<About />} />
                     <Route path="/search" element={<SearchPage />} />
+	   	    <Route path="/user" element={<UserPage />} />
                 </Routes>
             </main>
         </BrowserRouter>
