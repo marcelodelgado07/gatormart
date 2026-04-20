@@ -15,7 +15,12 @@ import About from "./pages/About";
 import "./App.css";
 import SearchPage from "./pages/SearchPage";
 import UserPage from "./pages/UserPage";
+<<<<<<< feature/login-page
 import Login from "./pages/Login";
+=======
+import Register from "./pages/Register";
+import ViewPostPage from "./pages/ViewPostPage.jsx";
+>>>>>>> develop
 
 function App () {
     return (
@@ -26,6 +31,9 @@ function App () {
                     <Route path="/" element={<Home />} />
                     <Route path="/about/:slug" element={<About />} />
                     <Route path="/search" element={<SearchPage />} />
+	   	            <Route path="/user" element={<UserPage />} />
+                    <Route path="/register" element={<Register />} />
+                    <Route path="/posts/:postId" element={<ViewPostPage />} />
 	   	    <Route path="/user" element={<UserPage />} />
 
             {/* Login page route (added by Binrong Zhu) */}
