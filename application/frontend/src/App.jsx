@@ -16,6 +16,8 @@ import "./App.css";
 import SearchPage from "./pages/SearchPage";
 import UserPage from "./pages/UserPage";
 import Register from "./pages/Register";
+import ViewPostPage from "./pages/ViewPostPage.jsx";
+
 function App () {
     return (
         <BrowserRouter>
@@ -27,6 +29,8 @@ function App () {
                     <Route path="/search" element={<SearchPage />} />
 	   	            <Route path="/user" element={<UserPage />} />
                     <Route path="/register" element={<Register />} />
+                    <Route path="/posts/:postId" element={<ViewPostPage />} />
+	   	    <Route path="/user" element={<UserPage />} />
                 </Routes>
             </main>
         </BrowserRouter>
