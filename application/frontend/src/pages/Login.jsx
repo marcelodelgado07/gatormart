@@ -29,8 +29,8 @@ function Login() {
 
     if (!trimmedPassword) {
       newErrors.password = "Password is required.";
-    } else if (trimmedPassword.length < 6) {
-      newErrors.password = "Password must be at least 6 characters.";
+    } else if (trimmedPassword.length < 8) {
+      newErrors.password = "Password must be at least 8 characters.";
     }
 
     return newErrors;
