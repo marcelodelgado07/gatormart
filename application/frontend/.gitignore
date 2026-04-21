@@ -1,4 +1,4 @@
-<<<<<<< feature/login-page
+
 # Node / frontend
 node_modules/
 dist/
@@ -6,7 +6,7 @@ dist/
 
 # OS
 .DS_Store
-=======
+
 node_modules/
 .DS_Store
->>>>>>> develop
+
