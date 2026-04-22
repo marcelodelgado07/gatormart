@@ -1,91 +1,71 @@
-import { useState, useEffect } from "react";
+/**
+ * UserPage.jsx
+ * Account management page for Gator Mart.
+ * Provides a sidebar with tabs for managing posts, viewing messages,
+ * and viewing/updating profile info.
+ *
+ * Author: Andres Pineda
+ * Co-owner: Bart Beltran (Profile section)
+ * Requirements: view active/archived/sold listings, delete posts,
+ * mark posts as sold, cancel meetup, view/update profile info.
+ */
+import { useState } from "react";
+import ManagePosts from "../components/ManagePosts";
+import ProfileSection from "../components/ProfileSection";
+import MessagesSection from "../components/MessagesSection";
+import "../styles/UserPage.css";
 
-const UserPage = () => {
-    const [posts, setPosts] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+function UserPage() {
+  const [activeTab, setActiveTab] = useState("posts");
 
-    // TODO: replace with real user ID from auth once login is implemented
-    const userId = 1;
-    const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
+  // TODO: pull real user info from auth context once login is merged
+  const user = {
+    initials: "--",
+    displayName: "Signed-in user",
+    username: "@username",
+  };
 
-    useEffect(() => {
-        fetchUserPosts();
-    }, []);
+  const renderTab = () => {
+    if (activeTab === "posts") return <ManagePosts />;
+    if (activeTab === "messages") return <MessagesSection />;
+    if (activeTab === "profile") return <ProfileSection />;
+    return null;
+  };
 
-    const fetchUserPosts = async () => {
-        try {
-            const res = await fetch(`${API_BASE}/api/posts/user/${userId}`);
-            const data = await res.json();
-            setPosts(data);
-        } catch (err) {
-            setError("Failed to load posts.");
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleDelete = async (postId) => {
-        if (!window.confirm("Are you sure you want to delete this post?")) return;
-
-        try {
-            const res = await fetch(`${API_BASE}/api/posts/${postId}`, {
-                method: "DELETE",
-            });
-
-            if (res.ok) {
-                // Remove deleted post from UI without refetching
-                setPosts(posts.filter((post) => post.post_id !== postId));
-            } else {
-                alert("Failed to delete post.");
-            }
-        } catch (err) {
-            alert("Error deleting post.");
-        }
-    };
-
-    if (loading) return <p>Loading your posts...</p>;
-    if (error) return <p>{error}</p>;
-
-    return (
-        <div className="user-page">
-            <h1>My Account</h1>
-
-            <section className="user-posts">
-                <h2>My Posts</h2>
-                {posts.length === 0 ? (
-                    <p>You have no posts yet.</p>
-                ) : (
-                    <div className="results-grid">
-                        {posts.map((post) => (
-                            <div key={post.post_id} className="result-card">
-                                <img
-                                    src={post.image_url}
-                                    alt={post.item_title}
-                                    className="result-image"
-                                />
-                                <div className="result-info">
-                                    <h3>{post.item_title}</h3>
-                                    <p>{post.item_description}</p>
-                                    <p className="price">${post.item_price}</p>
-                                    <p>Status: {post.status}</p>
-                                </div>
-                                <div className="post-actions">
-                                    <button
-                                        onClick={() => handleDelete(post.post_id)}
-                                        className="btn-delete"
-                                    >
-                                        Delete
-                                    </button>
-                                    {/* TODO: Mark as sold, Cancel meetup buttons go here */}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </section>
+  return (
+    <div className="account-page">
+      <aside className="account-sidebar">
+        <div className="account-user-card">
+          <div className="account-avatar">{user.initials}</div>
+          <div className="account-user-info">
+            <div className="account-user-name">{user.displayName}</div>
+            <div className="account-user-handle">{user.username}</div>
+          </div>
         </div>
-    );
-};
+
+        <button
+          className={`account-nav-btn ${activeTab === "posts" ? "active" : ""}`}
+          onClick={() => setActiveTab("posts")}
+        >
+          Manage Posts
+        </button>
+        <button
+          className={`account-nav-btn ${activeTab === "messages" ? "active" : ""}`}
+          onClick={() => setActiveTab("messages")}
+        >
+          Messages
+        </button>
+        <button
+          className={`account-nav-btn ${activeTab === "profile" ? "active" : ""}`}
+          onClick={() => setActiveTab("profile")}
+        >
+          Profile
+        </button>
+      </aside>
+
+      <main className="account-content">{renderTab()}</main>
+    </div>
+  );
+}
 
 export default UserPage;
