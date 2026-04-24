@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import NavBar from "../components/Navbar";
+import "../styles/CreatePost.css";
 
 function CreatePost() {
     const [title, setTitle] = useState("");
@@ -46,6 +47,10 @@ function CreatePost() {
             <NavBar />
 
             <div className="create-post-page">
+         <div className="create-post-page">
+            <NavBar />
+
+            <div className="create-post-container">
                 <h1>Create Post</h1>
 
                 <form onSubmit={handleSubmit}>
@@ -68,6 +73,17 @@ function CreatePost() {
                             onChange={(e) => setDescription(e.target.value)}
                             required
                         />
+                            maxLength={400}
+                            required
+                        />
+
+                        {description.length >= 350 && description.length < 400 && (
+                            <p className="limit-warning">{description.length}/400 character limit</p>
+                        )}
+
+                        {description.length === 400 && (
+                            <p className="limit-message">Max character limit reached</p>
+                        )}
                     </div>
 
                     <div>

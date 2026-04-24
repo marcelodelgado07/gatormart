@@ -6,8 +6,10 @@ import "./App.css";
 import SearchPage from "./pages/SearchPage";
 import CreatePost from "./pages/CreatePost";
 import UserPage from "./pages/UserPage";
+import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ViewPostPage from "./pages/ViewPostPage.jsx";
+import CreatePost from "./pages/CreatePost";
 
 function App() {
     return (
@@ -18,9 +20,10 @@ function App() {
                     <Route path="/" element={<Home />} />
                     <Route path="/about/:slug" element={<About />} />
                     <Route path="/search" element={<SearchPage />} />
-                    <Route path="/create-post" element={<CreatePost />} />
                     <Route path="/user" element={<UserPage />} />
                     <Route path="/register" element={<Register />} />
+                    <Route path="/create-post" element={<CreatePost />} />
+                    <Route path="/login" element={<Login />} />
                     <Route path="/posts/:postId" element={<ViewPostPage />} />
                 </Routes>
             </main>

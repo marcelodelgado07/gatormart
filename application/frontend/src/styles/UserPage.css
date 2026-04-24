@@ -1,0 +1,470 @@
+/**
+ * UserPage.css
+ * Styles for the account management page (UserPage), including sidebar,
+ * manage posts section, profile section, and messages placeholder.
+ *
+ * Author: Andres Pineda
+ */
+
+/* ===== Layout shell ===== */
+.account-page {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  max-width: 1100px;
+  margin: 24px auto;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  min-height: 600px;
+}
+
+/* ===== Sidebar ===== */
+.account-sidebar {
+  background-color: #faf9fb;
+  border-right: 1px solid #ddd;
+  padding: 20px 0;
+}
+
+.account-user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 16px;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 12px;
+}
+
+.account-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #4B2E83;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.account-avatar-lg {
+  width: 60px;
+  height: 60px;
+  font-size: 20px;
+}
+
+.account-user-name {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.account-user-handle {
+  font-size: 11px;
+  color: #888;
+}
+
+.account-nav-btn {
+  width: 100%;
+  text-align: left;
+  padding: 11px 16px;
+  border: none;
+  background: transparent;
+  color: #333;
+  font-size: 14px;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.account-nav-btn:hover {
+  background-color: #f0f0f2;
+}
+
+.account-nav-btn.active {
+  background-color: #EEEDFE;
+  color: #4B2E83;
+  font-weight: bold;
+  border-left-color: #4B2E83;
+}
+
+/* ===== Content area ===== */
+.account-content {
+  padding: 28px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+/* ===== Buttons ===== */
+.btn-primary {
+  background-color: #4B2E83;
+  color: #fff;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-primary:hover {
+  background-color: #3a2166;
+}
+
+.btn-small {
+  background-color: #fff;
+  border: 1px solid #ccc;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: inherit;
+  text-decoration: none;
+  color: #333;
+  display: inline-block;
+  text-align: center;
+}
+
+.btn-small:hover {
+  background-color: #f5f5f7;
+}
+
+.btn-delete {
+  background-color: #FCEBEB;
+  border-color: #E24B4A;
+  color: #A32D2D;
+}
+
+.btn-delete:hover {
+  background-color: #f7d0d0;
+}
+
+.btn-meetup {
+  background-color: #FAEEDA;
+  border-color: #BA7517;
+  color: #633806;
+}
+
+.btn-meetup:hover {
+  background-color: #f5e0b8;
+}
+
+/* ===== Post filters ===== */
+.post-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 10px;
+}
+
+.filter-btn {
+  background-color: #fff;
+  border: 1px solid #ccc;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.filter-btn.active {
+  background-color: #EEEDFE;
+  color: #4B2E83;
+  border-color: #4B2E83;
+  font-weight: bold;
+}
+
+/* ===== Post grid and cards ===== */
+.posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.post-card {
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.post-image {
+  background-color: #EEEDFE;
+  height: 140px;
+  position: relative;
+  overflow: hidden;
+}
+
+.post-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.meetup-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background-color: #FAEEDA;
+  color: #633806;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.post-body {
+  padding: 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.post-title {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.post-desc {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 10px;
+  flex: 1;
+  line-height: 1.4;
+}
+
+.post-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.post-price {
+  font-size: 15px;
+  font-weight: bold;
+  color: #4B2E83;
+}
+
+.status-pill {
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 10px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.status-active {
+  background-color: #E1F5EE;
+  color: #085041;
+}
+
+.status-archived {
+  background-color: #F1EFE8;
+  color: #5F5E5A;
+}
+
+.status-sold {
+  background-color: #EEEDFE;
+  color: #3C3489;
+}
+
+.post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.post-actions .btn-small {
+  flex: 1;
+  min-width: 60px;
+}
+
+.post-actions .btn-delete,
+.post-actions .btn-meetup {
+  flex: 0 0 auto;
+}
+
+.empty-state {
+  padding: 48px;
+  text-align: center;
+  color: #888;
+  font-size: 13px;
+  border: 1px dashed #ccc;
+  border-radius: 8px;
+}
+
+/* ===== Profile section ===== */
+.profile-card {
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #ddd;
+}
+
+.profile-name {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.profile-joined {
+  font-size: 12px;
+  color: #888;
+}
+
+.profile-fields {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 14px;
+  font-size: 13px;
+  align-items: center;
+}
+
+.field-label {
+  color: #888;
+}
+
+.field-value input {
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.field-locked {
+  color: #888;
+}
+
+.locked-pill {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background-color: #f0f0f2;
+  margin-left: 6px;
+  color: #888;
+}
+
+.profile-footer {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #ddd;
+}
+
+.todo-note {
+  margin-top: 12px;
+  font-size: 11px;
+  color: #888;
+  font-style: italic;
+}
+
+/* ===== Messages placeholder ===== */
+.placeholder-note {
+  background-color: #faf9fb;
+  border: 1px dashed #ccc;
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  color: #888;
+  font-size: 13px;
+  margin: 16px 0 12px;
+}
+
+.message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.message-preview {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #fff;
+}
+
+.msg-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.msg-accent-green {
+  background-color: #E1F5EE;
+  color: #085041;
+}
+
+.msg-accent-coral {
+  background-color: #FAECE7;
+  color: #712B13;
+}
+
+.msg-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.msg-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.msg-time {
+  font-size: 11px;
+  color: #888;
+  font-weight: normal;
+}
+
+.msg-snippet {
+  font-size: 12px;
+  color: #888;
+  margin-top: 2px;
+}
+
+/* ===== Shared error style matching Login.css ===== */
+.error {
+  color: red;
+  font-size: 12px;
+  margin-top: 4px;
+}

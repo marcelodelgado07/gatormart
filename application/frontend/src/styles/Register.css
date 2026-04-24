@@ -4,9 +4,18 @@
  * Author: Guiran Liu
  */
 
+
+ .register-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .register-container {
     max-width: 400px;
-    margin: 60px auto;
+    width: 90%;
+    /* margin: 60px auto; */
     padding: 30px;
     border: 1px solid #ddd;
     border-radius: 8px;
@@ -57,4 +66,12 @@
     color: red;
     font-size: 12px;
     margin-top: 4px;
+}
+.required {
+    color: red;
+}
+.login-link {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 14px;
 }

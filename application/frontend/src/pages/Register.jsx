@@ -40,6 +40,9 @@ function Register() {
         if (formData.password !== formData.confirm_password) {
             newErrors.confirm_password = "Passwords do not match";
         }
+        if (formData.password.length < 8) {
+            newErrors.password = "Password must be at least 8 characters";
+        }
 
         return newErrors;
     };
@@ -58,12 +61,13 @@ function Register() {
     };
 
     return (
-        <div className="register-container">
+          <div className="register-page">
+            <div className="register-container">
             <h2>Create an Account</h2>
             <form onSubmit={handleSubmit}>
 
                 <div>
-                    <label>SFSU Email</label>
+                    <label>SFSU Email <span className="required">*</span></label>
                     <input
                         type="email"
                         name="sfsu_email"
@@ -75,7 +79,7 @@ function Register() {
                 </div>
 
                 <div>
-                    <label>Display Name</label>
+                    <label>Display Name <span className="required">*</span></label>
                     <input
                         type="text"
                         name="display_name"
@@ -87,7 +91,7 @@ function Register() {
                 </div>
 
                 <div>
-                    <label>Password</label>
+                    <label>Password <span className="required">*</span></label>
                     <input
                         type="password"
                         name="password"
@@ -99,7 +103,7 @@ function Register() {
                 </div>
 
                 <div>
-                    <label>Confirm Password</label>
+                    <label>Confirm Password <span className="required">*</span></label>
                     <input
                         type="password"
                         name="confirm_password"
@@ -111,8 +115,13 @@ function Register() {
                 </div>
 
                 <button type="submit">Register</button>
+                
+                <p className="login-link">
+                    Already have an account? <a href="/login">Login</a>
+                </p>
 
             </form>
+            </div>
         </div>
     );
 }
