@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import About from "./pages/About";
 import "./App.css";
 import SearchPage from "./pages/SearchPage";
+import CreatePost from "./pages/CreatePost";
 import UserPage from "./pages/UserPage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";

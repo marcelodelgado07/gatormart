@@ -43,6 +43,10 @@ function CreatePost() {
     };
 
     return (
+         <div>
+            <NavBar />
+
+            <div className="create-post-page">
          <div className="create-post-page">
             <NavBar />
 
@@ -67,6 +71,8 @@ function CreatePost() {
                             placeholder="Enter item description"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
+                            required
+                        />
                             maxLength={400}
                             required
                         />
