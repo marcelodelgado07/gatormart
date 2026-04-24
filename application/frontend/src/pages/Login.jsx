@@ -1,92 +1,104 @@
 /**
  * Login.jsx
- * Login page component for user authentication.
- * Contains SFSU email and password input with basic validation.
+ * Login page for existing SFSU Marketplace users.
+ * Handles frontend credential validation before API submission.
  *
  * Author: Binrong Zhu
- * Modified by: Binrong Zhu - created login page with form and validation
  */
-
-import { useState } from "react";
 import "../styles/Login.css";
+import { useState } from "react";
 
 function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState({});
-  const [isLoading, setIsLoading] = useState(false);
+    const [formData, setFormData] = useState({
+        sfsu_email: "",
+        password: "",
+    });
 
-  const validate = () => {
-    const newErrors = {};
-    const trimmedEmail = email.trim();
-    const trimmedPassword = password.trim();
+    const [errors, setErrors] = useState({});
 
-    if (!trimmedEmail) {
-      newErrors.email = "SFSU email is required.";
-    } else if (!trimmedEmail.endsWith("@sfsu.edu")) {
-      newErrors.email = "Please enter a valid SFSU email (@sfsu.edu).";
-    }
+    // Update form fields as user types
+    const handleChange = (e) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
 
-    if (!trimmedPassword) {
-      newErrors.password = "Password is required.";
-    } else if (trimmedPassword.length < 8) {
-      newErrors.password = "Password must be at least 8 characters.";
-    }
+    // Validate all fields before submission
+    const validate = () => {
+        const newErrors = {};
 
-    return newErrors;
-  };
+        const email = formData.sfsu_email.trim();
+        const password = formData.password.trim();
 
-  const handleSubmit = async () => {
-    const newErrors = validate();
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
+        if (!email) {
+            newErrors.sfsu_email = "SFSU email is required";
+        } else if (!email.endsWith("@sfsu.edu")) {
+            newErrors.sfsu_email = "Email must be an SFSU email (@sfsu.edu)";
+        }
 
-    setErrors({});
-    setIsLoading(true);
+        if (!password) {
+            newErrors.password = "Password is required";
+        } else if (password.length < 8) {
+            newErrors.password = "Password must be at least 8 characters";
+        }
 
-    try {
-      // TODO: replace with real API call
-      console.log("Submitting login...");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+        return newErrors;
+    };
 
-  return (
-    <div className="login-container">
-      <h1>Login</h1>
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        const newErrors = validate();
 
-      <div>
-        <label htmlFor="email">SFSU Email</label>
-        <input
-          id="email"
-          type="email"
-          placeholder="Enter your SFSU email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        {errors.email && <p className="error">{errors.email}</p>}
-      </div>
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+        } else {
+            setErrors({});
+            // TODO: connect to backend API
+            console.log("Login submitted:", {
+                ...formData,
+                sfsu_email: formData.sfsu_email.trim(),
+            })
+        }
+    };
 
-      <div>
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          placeholder="Enter your password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        {errors.password && <p className="error">{errors.password}</p>}
-      </div>
+    return (
+        <div className="login-page">
+            <div className="login-container">
+                <h2>Login</h2>
+                <form onSubmit={handleSubmit}>
 
-      <button onClick={handleSubmit} disabled={isLoading}>
-        {isLoading ? "Logging in..." : "Login"}
-      </button>
-    </div>
-  );
+                    <div>
+                        <label>SFSU Email</label>
+                        <input
+                            type="email"
+                            name="sfsu_email"
+                            value={formData.sfsu_email}
+                            onChange={handleChange}
+                            placeholder="example@sfsu.edu"
+                        />
+                        {errors.sfsu_email && <p className="error">{errors.sfsu_email}</p>}
+                    </div>
+
+                    <div>
+                        <label>Password</label>
+                        <input
+                            type="password"
+                            name="password"
+                            value={formData.password}
+                            onChange={handleChange}
+                            placeholder="Enter password"
+                        />
+                        {errors.password && <p className="error">{errors.password}</p>}
+                    </div>
+
+                    <button type="submit">Login</button>
+
+                    <p className="register-link">
+                        Don't have an account? <a href="/register">Register</a>
+                    </p>
+
+                </form>
+            </div>
+        </div>
+    );
 }
 
 export default Login;
