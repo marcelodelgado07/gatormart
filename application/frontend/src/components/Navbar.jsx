@@ -19,6 +19,13 @@ const Navbar = () => {
 
     return (
         <nav className="navbar">
+            <button
+                type="button"
+                onClick={() => navigate("/")}
+            >
+                Home
+            </button>
+        
             {/* Dropdown categories here */}
             <form onSubmit={handleSearch}>
                 <select
@@ -44,6 +51,20 @@ const Navbar = () => {
                     🔍
                 </button>
             </form>
+
+            <button
+                type="button"
+                onClick={() => navigate("/create-post")}
+            >
+                Create Post
+            </button>
+
+            <button
+                type="button"
+                onClick={() => navigate("/login")}
+            >
+                Login
+            </button>
         </nav>
     );
 };
