@@ -65,6 +65,13 @@ const Navbar = () => {
             >
                 Login
             </button>
+
+            <button
+                type="button"
+                onClick={() => navigate("/user")}
+            >
+                Account
+            </button>
         </nav>
     );
 };
