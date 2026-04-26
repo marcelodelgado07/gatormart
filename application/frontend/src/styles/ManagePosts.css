@@ -66,14 +66,14 @@
 }
 
 .manage-posts-item-title {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 800;
   color: #1a1a1a;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
 
 .manage-posts-item-meta {
-  font-size: 13px;
+  font-size: 14px;
   color: #777;
 }
 
@@ -85,8 +85,8 @@
 
 .manage-posts-btn-secondary,
 .manage-posts-btn-danger {
-  padding: 6px 12px;
-  font-size: 13px;
+  padding: 8px 14px;
+  font-size: 14px;
   border-radius: 6px;
   cursor: pointer;
   border: 1px solid transparent;
@@ -112,4 +112,16 @@
 .manage-posts-btn-danger:hover {
   background: #fdf2f0;
   border-color: #c0392b;
+}
+
+.manage-posts-item-image {
+  width: 140px;
+  height: 140px;
+  max-width: 140px;
+  max-height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: #f0f0f0;
+  display: block;
 }

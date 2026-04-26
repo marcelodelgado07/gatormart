@@ -13,19 +13,19 @@ function ManagePosts() {
 
   const [posts, setPosts] = useState({
     active: [
-      { id: 1, title: "Calculus: Early Transcendentals (8th ed.)", price: 45, category: "Books", condition: "Good", postedAt: "2026-04-18", imageUrl: "https://picsum.photos/seed/book1/200/200" },
-      { id: 2, title: "IKEA desk lamp — barely used", price: 12, category: "Furniture", condition: "Like New", postedAt: "2026-04-21", imageUrl: "https://picsum.photos/seed/lamp/200/200" },
-      { id: 3, title: "Logitech MX Master 3 mouse", price: 60, category: "Electronics", condition: "Good", postedAt: "2026-04-23", imageUrl: "https://picsum.photos/seed/mouse/200/200" },
+      { id: 1, title: "Calculus: Early Transcendentals (8th ed.)", price: 45, category: "Books", condition: "Good", postedAt: "2026-04-18", imageUrl: "/images/DemoImages/CalculusTB.jpg" },
+      { id: 2, title: "IKEA desk lamp — barely used", price: 12, category: "Furniture", condition: "Like New", postedAt: "2026-04-21", imageUrl: "/images/DemoImages/DeskLamp.jpg" },
+      { id: 3, title: "Logitech MX Master 3 mouse", price: 60, category: "Electronics", condition: "Good", postedAt: "2026-04-23", imageUrl: "/images/DemoImages/ComputerMouse.jpg" },
     ],
     archived: [
-      { id: 4, title: "Old chemistry textbook", price: 20, category: "Books", condition: "Fair", postedAt: "2026-03-02", archivedAt: "2026-04-10", imageUrl: "https://picsum.photos/seed/chem/200/200" },
-      { id: 5, title: "Mini fridge — moved out", price: 80, category: "Furniture", condition: "Good", postedAt: "2026-02-15", archivedAt: "2026-03-30", imageUrl: "https://picsum.photos/seed/fridge/200/200" },
+      { id: 4, title: "Old chemistry textbook", price: 20, category: "Books", condition: "Fair", postedAt: "2026-03-02", archivedAt: "2026-04-10", imageUrl: "/images/DemoImages/ChemistryTB.jpg" },
+      { id: 5, title: "Mini fridge — moved out", price: 80, category: "Furniture", condition: "Good", postedAt: "2026-02-15", archivedAt: "2026-03-30", imageUrl: "/images/DemoImages/MiniFridge.jpg" },
     ],
     sold: [
-      { id: 6, title: "iPad Air (2022) 64GB", price: 320, category: "Electronics", condition: "Like New", postedAt: "2026-03-10", soldAt: "2026-03-25", soldTo: "@maria_g", imageUrl: "https://picsum.photos/seed/ipad/200/200" },
-      { id: 7, title: "Operating Systems textbook (Silberschatz)", price: 35, category: "Books", condition: "Good", postedAt: "2026-02-20", soldAt: "2026-03-05", soldTo: "@kyler", imageUrl: "https://picsum.photos/seed/osbook/200/200" },
+      { id: 6, title: "iPad Air (2022) 64GB", price: 320, category: "Electronics", condition: "Like New", postedAt: "2026-03-10", soldAt: "2026-03-25", soldTo: "@maria_g", imageUrl: "/images/DemoImages/Ipad.jpg" },
+      { id: 7, title: "Operating Systems textbook (Silberschatz)", price: 35, category: "Books", condition: "Good", postedAt: "2026-02-20", soldAt: "2026-03-05", soldTo: "@kyler", imageUrl: "/images/DemoImages/ProgrammingTB.jpg" },
     ],
-  });
+});
 
   const handleArchive = (id) => {
     setPosts((prev) => {

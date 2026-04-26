@@ -57,7 +57,7 @@ to create seamless user experiences.`,
   {
     slug: "Andres Pineda",
     name: "Andres Pineda",
-    imageSrc: "/images/team/PlaceHolderFolder 2.png",
+    imageSrc: "/images/team/Andres.png",
     role: "GitHub Master & Integration",
     bio: "I'm Andres I manage the Github and aid in the frontend backend integration."+
 	  "I enjoy building things that are useful to people and working with this group."+
