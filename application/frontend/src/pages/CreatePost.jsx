@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import NavBar from "../components/Navbar";
+import "../styles/CreatePost.css";
 
 function CreatePost() {
     const [title, setTitle] = useState("");
