@@ -95,10 +95,6 @@ function CreatePost() {
     }
 
     return (
-
-        <div className="create-post-page">
-            <NavBar />
-
         <div>
             <NavBar />
 
