@@ -11,6 +11,10 @@ import Register from "./pages/Register";
 import ViewPostPage from "./pages/ViewPostPage.jsx";
 
 
+
+import PostSubmitted from "./pages/PostSubmitted.jsx";
+
+
 function App() {
     return (
         <BrowserRouter>
@@ -25,6 +29,7 @@ function App() {
                     <Route path="/create-post" element={<CreatePost />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/posts/:postId" element={<ViewPostPage />} />
+                    <Route path="/Post-Submitted" element={<PostSubmitted />} />
                 </Routes>
             </main>
         </BrowserRouter>

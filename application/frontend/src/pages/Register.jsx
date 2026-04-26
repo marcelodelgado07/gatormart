@@ -113,7 +113,9 @@ function Register() {
                     />
                     {errors.confirm_password && <p className="error">{errors.confirm_password}</p>}
                 </div>
-
+                <p className="required-note">
+                <span className="required">*</span> Required fields
+                </p>
                 <button type="submit">Register</button>
                 
                 <p className="login-link">
