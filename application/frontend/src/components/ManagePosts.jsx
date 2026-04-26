@@ -1,204 +1,136 @@
 /**
  * ManagePosts.jsx
- * Section of the account page where users manage their listings.
- * Supports filtering by status (active, archived, sold) and actions:
- * delete, archive/restore, mark as sold, cancel meetup.
+ * Lets users view and manage their listings, split across
+ * Active, Archived, and Sold sub-tabs.
  *
  * Author: Andres Pineda
  */
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import "../styles/ManagePosts.css";
 
 function ManagePosts() {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [filter, setFilter] = useState("active");
+  const [subTab, setSubTab] = useState("active");
 
-  // TODO: replace with real user ID from auth once login is implemented
-  const userId = 1;
-  const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
+  const [posts, setPosts] = useState({
+    active: [
+      { id: 1, title: "Calculus: Early Transcendentals (8th ed.)", price: 45, category: "Books", condition: "Good", postedAt: "2026-04-18", imageUrl: "https://picsum.photos/seed/book1/200/200" },
+      { id: 2, title: "IKEA desk lamp — barely used", price: 12, category: "Furniture", condition: "Like New", postedAt: "2026-04-21", imageUrl: "https://picsum.photos/seed/lamp/200/200" },
+      { id: 3, title: "Logitech MX Master 3 mouse", price: 60, category: "Electronics", condition: "Good", postedAt: "2026-04-23", imageUrl: "https://picsum.photos/seed/mouse/200/200" },
+    ],
+    archived: [
+      { id: 4, title: "Old chemistry textbook", price: 20, category: "Books", condition: "Fair", postedAt: "2026-03-02", archivedAt: "2026-04-10", imageUrl: "https://picsum.photos/seed/chem/200/200" },
+      { id: 5, title: "Mini fridge — moved out", price: 80, category: "Furniture", condition: "Good", postedAt: "2026-02-15", archivedAt: "2026-03-30", imageUrl: "https://picsum.photos/seed/fridge/200/200" },
+    ],
+    sold: [
+      { id: 6, title: "iPad Air (2022) 64GB", price: 320, category: "Electronics", condition: "Like New", postedAt: "2026-03-10", soldAt: "2026-03-25", soldTo: "@maria_g", imageUrl: "https://picsum.photos/seed/ipad/200/200" },
+      { id: 7, title: "Operating Systems textbook (Silberschatz)", price: 35, category: "Books", condition: "Good", postedAt: "2026-02-20", soldAt: "2026-03-05", soldTo: "@kyler", imageUrl: "https://picsum.photos/seed/osbook/200/200" },
+    ],
+  });
 
-  useEffect(() => {
-    fetchUserPosts();
-  }, []);
+  const handleArchive = (id) => {
+    setPosts((prev) => {
+      const post = prev.active.find((p) => p.id === id);
+      if (!post) return prev;
+      return {
+        ...prev,
+        active: prev.active.filter((p) => p.id !== id),
+        archived: [...prev.archived, { ...post, archivedAt: new Date().toISOString().slice(0, 10) }],
+      };
+    });
+  };
 
-  const fetchUserPosts = async () => {
-    try {
-      const res = await fetch(`${API_BASE}/api/posts/user/${userId}`);
-      const data = await res.json();
-      setPosts(data);
-    } catch (err) {
-      setError("Failed to load posts.");
-    } finally {
-      setLoading(false);
+  const handleMarkSold = (id) => {
+    setPosts((prev) => {
+      const post = prev.active.find((p) => p.id === id);
+      if (!post) return prev;
+      return {
+        ...prev,
+        active: prev.active.filter((p) => p.id !== id),
+        sold: [...prev.sold, { ...post, soldAt: new Date().toISOString().slice(0, 10), soldTo: "@buyer" }],
+      };
+    });
+  };
+
+  const handleRestore = (id) => {
+    setPosts((prev) => {
+      const post = prev.archived.find((p) => p.id === id);
+      if (!post) return prev;
+      const { archivedAt, ...rest } = post;
+      return {
+        ...prev,
+        archived: prev.archived.filter((p) => p.id !== id),
+        active: [...prev.active, rest],
+      };
+    });
+  };
+
+  const handlePermanentDelete = (id) => {
+    if (!window.confirm("Permanently delete this post? This cannot be undone.")) return;
+    setPosts((prev) => ({ ...prev, archived: prev.archived.filter((p) => p.id !== id) }));
+  };
+
+  const renderPostCard = (post, actions) => (
+    <li key={post.id} className="manage-posts-item">
+      <img src={post.imageUrl} alt={post.title} className="manage-posts-item-image" />
+      <div className="manage-posts-item-info">
+        <div className="manage-posts-item-title">{post.title}</div>
+        <div className="manage-posts-item-meta">
+          ${post.price} · {post.category} · {post.condition}
+          {post.archivedAt && ` · archived ${post.archivedAt}`}
+          {post.soldAt && ` · sold ${post.soldAt} to ${post.soldTo}`}
+        </div>
+      </div>
+      <div className="manage-posts-item-actions">{actions}</div>
+    </li>
+  );
+
+  const renderContent = () => {
+    if (subTab === "active") {
+      if (!posts.active.length) return <p className="manage-posts-empty">You have no active listings.</p>;
+      return (
+        <ul className="manage-posts-list">
+          {posts.active.map((post) => renderPostCard(post,
+            <>
+              <button className="manage-posts-btn-secondary" onClick={() => handleMarkSold(post.id)}>Mark Sold</button>
+              <button className="manage-posts-btn-danger" onClick={() => handleArchive(post.id)}>Archive</button>
+            </>
+          ))}
+        </ul>
+      );
     }
-  };
-
-  const handleDelete = async (postId) => {
-    if (!window.confirm("Are you sure you want to delete this post?")) return;
-    try {
-      const res = await fetch(`${API_BASE}/api/posts/${postId}`, {
-        method: "DELETE",
-      });
-      if (res.ok) {
-        setPosts(posts.filter((post) => post.post_id !== postId));
-      } else {
-        alert("Failed to delete post.");
-      }
-    } catch (err) {
-      alert("Error deleting post.");
+    if (subTab === "archived") {
+      if (!posts.archived.length) return <p className="manage-posts-empty">No archived posts.</p>;
+      return (
+        <ul className="manage-posts-list">
+          {posts.archived.map((post) => renderPostCard(post,
+            <>
+              <button className="manage-posts-btn-secondary" onClick={() => handleRestore(post.id)}>Restore</button>
+              <button className="manage-posts-btn-danger" onClick={() => handlePermanentDelete(post.id)}>Delete Forever</button>
+            </>
+          ))}
+        </ul>
+      );
     }
+    if (subTab === "sold") {
+      if (!posts.sold.length) return <p className="manage-posts-empty">No sold items yet.</p>;
+      return (
+        <ul className="manage-posts-list">
+          {posts.sold.map((post) => renderPostCard(post, null))}
+        </ul>
+      );
+    }
+    return null;
   };
-
-  const handleMarkSold = async (postId) => {
-    if (!window.confirm("Mark this post as sold?")) return;
-    // TODO: wire to backend endpoint PATCH /api/posts/:id/status
-    setPosts(
-      posts.map((p) =>
-        p.post_id === postId ? { ...p, status: "sold", has_meetup: false } : p
-      )
-    );
-  };
-
-  const handleArchive = async (postId) => {
-    // TODO: wire to backend endpoint PATCH /api/posts/:id/status
-    setPosts(
-      posts.map((p) =>
-        p.post_id === postId ? { ...p, status: "archived", has_meetup: false } : p
-      )
-    );
-  };
-
-  const handleRestore = async (postId) => {
-    // TODO: wire to backend endpoint PATCH /api/posts/:id/status
-    setPosts(
-      posts.map((p) =>
-        p.post_id === postId ? { ...p, status: "active" } : p
-      )
-    );
-  };
-
-  const handleCancelMeetup = async (postId) => {
-    if (!window.confirm("Cancel the scheduled meetup? The other party will be notified.")) return;
-    // TODO: wire to backend + notify the other party via messages system
-    setPosts(
-      posts.map((p) =>
-        p.post_id === postId ? { ...p, has_meetup: false } : p
-      )
-    );
-  };
-
-  const counts = {
-    active: posts.filter((p) => p.status === "active").length,
-    archived: posts.filter((p) => p.status === "archived").length,
-    sold: posts.filter((p) => p.status === "sold").length,
-  };
-
-  const filteredPosts = posts.filter((p) => p.status === filter);
-
-  if (loading) return <p>Loading your posts...</p>;
-  if (error) return <p className="error">{error}</p>;
 
   return (
     <section className="manage-posts">
-      <div className="section-head">
-        <h2>Manage Posts</h2>
-        <Link to="/posts/create" className="btn-primary">
-          + New Post
-        </Link>
+      <header className="manage-posts-header"><h2>Manage Posts</h2></header>
+      <div className="manage-posts-subnav">
+        <button className={`manage-posts-subnav-btn ${subTab === "active" ? "active" : ""}`} onClick={() => setSubTab("active")}>Active ({posts.active.length})</button>
+        <button className={`manage-posts-subnav-btn ${subTab === "archived" ? "active" : ""}`} onClick={() => setSubTab("archived")}>Archived ({posts.archived.length})</button>
+        <button className={`manage-posts-subnav-btn ${subTab === "sold" ? "active" : ""}`} onClick={() => setSubTab("sold")}>Sold ({posts.sold.length})</button>
       </div>
-
-      <div className="post-filters">
-        <button
-          className={`filter-btn ${filter === "active" ? "active" : ""}`}
-          onClick={() => setFilter("active")}
-        >
-          Active ({counts.active})
-        </button>
-        <button
-          className={`filter-btn ${filter === "archived" ? "active" : ""}`}
-          onClick={() => setFilter("archived")}
-        >
-          Archived ({counts.archived})
-        </button>
-        <button
-          className={`filter-btn ${filter === "sold" ? "active" : ""}`}
-          onClick={() => setFilter("sold")}
-        >
-          Sold ({counts.sold})
-        </button>
-      </div>
-
-      {filteredPosts.length === 0 ? (
-        <div className="empty-state">No {filter} posts to show.</div>
-      ) : (
-        <div className="posts-grid">
-          {filteredPosts.map((post) => (
-            <div key={post.post_id} className="post-card">
-              <div className="post-image">
-                <img src={post.image_url} alt={post.item_title} />
-                {post.has_meetup && (
-                  <span className="meetup-badge">Meetup scheduled</span>
-                )}
-              </div>
-              <div className="post-body">
-                <div className="post-title">{post.item_title}</div>
-                <div className="post-desc">{post.item_description}</div>
-                <div className="post-meta">
-                  <span className="post-price">${post.item_price}</span>
-                  <span className={`status-pill status-${post.status}`}>
-                    {post.status}
-                  </span>
-                </div>
-                <div className="post-actions">
-                  <Link to={`/posts/${post.post_id}`} className="btn-small">
-                    View
-                  </Link>
-                  {post.status === "active" && (
-                    <button
-                      onClick={() => handleArchive(post.post_id)}
-                      className="btn-small"
-                    >
-                      Archive
-                    </button>
-                  )}
-                  {post.status === "archived" && (
-                    <button
-                      onClick={() => handleRestore(post.post_id)}
-                      className="btn-small"
-                    >
-                      Restore
-                    </button>
-                  )}
-                  {post.status === "active" && (
-                    <button
-                      onClick={() => handleMarkSold(post.post_id)}
-                      className="btn-small"
-                    >
-                      Mark sold
-                    </button>
-                  )}
-                  {post.has_meetup && (
-                    <button
-                      onClick={() => handleCancelMeetup(post.post_id)}
-                      className="btn-small btn-meetup"
-                    >
-                      Cancel meetup
-                    </button>
-                  )}
-                  <button
-                    onClick={() => handleDelete(post.post_id)}
-                    className="btn-small btn-delete"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="manage-posts-content">{renderContent()}</div>
     </section>
   );
 }

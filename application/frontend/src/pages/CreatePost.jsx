@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import NavBar from "../components/Navbar";
-import "../styles/CreatePost.css";
 
 function CreatePost() {
     const [title, setTitle] = useState("");
@@ -43,11 +42,7 @@ function CreatePost() {
     };
 
     return (
-         <div>
-            <NavBar />
-
-            <div className="create-post-page">
-         <div className="create-post-page">
+        <div className="create-post-page">
             <NavBar />
 
             <div className="create-post-container">
@@ -71,8 +66,6 @@ function CreatePost() {
                             placeholder="Enter item description"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
-                            required
-                        />
                             maxLength={400}
                             required
                         />
@@ -142,7 +135,7 @@ function CreatePost() {
 
                 {message && <p>{message}</p>}
             </div>
-        </div>  
+        </div>
     );
 }
 
