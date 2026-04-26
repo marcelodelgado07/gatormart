@@ -1,12 +1,23 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import "../styles/ViewPostPage.css";
+import macBook1 from "../assets/MacBook_16_1.png";
+import macBook2 from "../assets/MacBook_16_2.png";
+import macBook3 from "../assets/MacBook_16_3.png";
+import macBook4 from "../assets/MacBook_16_4.png";
 
 function ViewPostPage() {
     const { postId } = useParams();
     const [post, setPost] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [meetupSent, setMeetupSent] = useState(false);
+    const [selectedImage, setSelectedImage] = useState(null);
+
+    const handleMeetupSubmit = (e) => {
+        e.preventDefault();
+        setMeetupSent(true);
+    };
 
     // useEffect(() => {
     //     console.log("postId:", postId);
@@ -51,16 +62,17 @@ function ViewPostPage() {
                     seller_name: "John Doe",
                     seller_email: "john@example.com",
                     images: [
-                        "https://via.placeholder.com/800x500",
-                        "https://via.placeholder.com/200",
-                        "https://via.placeholder.com/200",
-                        "https://via.placeholder.com/200"
+                        macBook1,
+                        macBook2,
+                        macBook3,
+                        macBook4
                     ]
                 };
 
                 // simulate delay
                 setTimeout(() => {
                     setPost(fakePost);
+                    setSelectedImage(fakePost.images[0]);
                     setLoading(false);
                 }, 500);
 
@@ -125,7 +137,7 @@ function ViewPostPage() {
                         <section className="image-gallery">
                             <div className="main-image-wrapper">
                                 <img
-                                    src={mainImage}
+                                    src={selectedImage || post.images[0]}
                                     alt={post.title}
                                     className="main-image"
                                 />
@@ -138,7 +150,8 @@ function ViewPostPage() {
                                             key={index}
                                             src={img}
                                             alt={`${post.title} ${index + 2}`}
-                                            className="thumbnail"
+                                            className={`thumbnail ${selectedImage === img ? "active-thumbnail" : ""}`}
+                                            onClick={() => setSelectedImage(img)}
                                         />
                                     ))}
                                 </div>
@@ -161,23 +174,46 @@ function ViewPostPage() {
 
                         <div className="meetup-card">
                             <h3>Request a Meetup</h3>
-                            <form className="meetup-form">
-                                <label>
-                                    Preferred Date & Time
-                                    <input type="datetime-local" />
-                                </label>
 
-                                <label>
-                                    Message to Seller
-                                    <textarea
-                                        rows="4"
-                                        placeholder="I'm interested in this item. Would this time work for you?"
-                                    />
-                                </label>
+                            <form onSubmit={handleMeetupSubmit} className="meetup-form">
 
-                                <button type="submit" className="meetup-btn">
-                                    Submit Meetup Request
-                                </button>
+                                <div className="form-group">
+                                    <label>Meetup Location</label>
+                                    <select required>
+                                        <option value="">Select a location</option>
+                                        <option value="library">Campus Library</option>
+                                        <option value="student-center">Student Center</option>
+                                        <option value="bookstore">Campus Bookstore</option>
+                                        <option value="cafeteria">Cafeteria</option>
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Preferred Date & Time</label>
+                                    <input type="datetime-local" required />
+                                </div>
+
+                                {meetupSent && (
+                                    <div className="form-group">
+                                    <label>Message to Seller</label>
+                                        <textarea
+                                            rows="5"
+                                            placeholder="Add Message..."
+                                        />
+                                    </div>
+                                )}
+
+                                    <div className="form-group">
+                                        <button type="submit" className="meetup-btn">
+                                            Submit Meetup Request
+                                        </button>
+
+                                        {!meetupSent && (
+                                            <p className="meetup-note">
+                                                You can send a message after submitting a meetup request.
+                                            </p>
+                                        )}
+                                    </div>
                             </form>
                         </div>
                     </aside>
