@@ -13,10 +13,31 @@ function ViewPostPage() {
     const [error, setError] = useState("");
     const [meetupSent, setMeetupSent] = useState(false);
     const [selectedImage, setSelectedImage] = useState(null);
+    const [meetupLocation, setMeetupLocation] = useState("");
+    const [meetupDateTime, setMeetupDateTime] = useState("");
+    const [meetupMessage, setMeetupMessage] = useState("");
 
     const handleMeetupSubmit = (e) => {
         e.preventDefault();
-        setMeetupSent(true);
+
+        if (!meetupSent) {
+            // First click: submit the meetup request
+            console.log("Meetup request submitted:", {
+                postId,
+                location: meetupLocation,
+                dateTime: meetupDateTime,
+            });
+            setMeetupSent(true);
+        } else {
+            // Second click: send the message
+            console.log("Message sent to seller:", {
+                postId,
+                message: meetupMessage,
+            });
+            // Optional: clear the textarea after sending
+            setMeetupMessage("");
+            alert("Message sent to seller!");
+        }
     };
 
     // useEffect(() => {
@@ -177,9 +198,20 @@ function ViewPostPage() {
 
                             <form onSubmit={handleMeetupSubmit} className="meetup-form">
 
+                                {meetupSent && (
+                                    <div className="meetup-success">
+                                        ✅ Meetup request sent! You can now send a message to the seller below.
+                                    </div>
+                                )}
+
                                 <div className="form-group">
                                     <label>Meetup Location</label>
-                                    <select required>
+                                    <select
+                                        required
+                                        value={meetupLocation}
+                                        onChange={(e) => setMeetupLocation(e.target.value)}
+                                        disabled={meetupSent}
+                                    >
                                         <option value="">Select a location</option>
                                         <option value="library">Campus Library</option>
                                         <option value="student-center">Student Center</option>
@@ -190,30 +222,38 @@ function ViewPostPage() {
 
                                 <div className="form-group">
                                     <label>Preferred Date & Time</label>
-                                    <input type="datetime-local" required />
+                                    <input
+                                        type="datetime-local"
+                                        required
+                                        value={meetupDateTime}
+                                        onChange={(e) => setMeetupDateTime(e.target.value)}
+                                        disabled={meetupSent}
+                                    />
                                 </div>
 
                                 {meetupSent && (
                                     <div className="form-group">
-                                    <label>Message to Seller</label>
+                                        <label>Message to Seller</label>
                                         <textarea
                                             rows="5"
                                             placeholder="Add Message..."
+                                            value={meetupMessage}
+                                            onChange={(e) => setMeetupMessage(e.target.value)}
                                         />
                                     </div>
                                 )}
 
-                                    <div className="form-group">
-                                        <button type="submit" className="meetup-btn">
-                                            Submit Meetup Request
-                                        </button>
+                                <div className="form-group">
+                                    <button type="submit" className="meetup-btn">
+                                        {meetupSent ? "Send Message" : "Submit Meetup Request"}
+                                    </button>
 
-                                        {!meetupSent && (
-                                            <p className="meetup-note">
-                                                You can send a message after submitting a meetup request.
-                                            </p>
-                                        )}
-                                    </div>
+                                    {!meetupSent && (
+                                        <p className="meetup-note">
+                                            You can send a message after submitting a meetup request.
+                                        </p>
+                                    )}
+                                </div>
                             </form>
                         </div>
                     </aside>
