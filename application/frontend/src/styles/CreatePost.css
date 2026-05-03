@@ -31,23 +31,10 @@
   margin-bottom: 24px;
 }
 
-.create-post-form {
-  display: flex;
-  gap: 40px;
-  align-items: flex-start;
-}
-
-.form-left {
-  flex: 1;
-}
-
 .form-left > div {
   margin-bottom: 16px;
 }
 
-.form-right {
-  width: 300px;
-}
 
 .create-post-container label {
   display: block;
@@ -217,4 +204,88 @@
 
 .remove-photo-btn:hover {
   background-color: rgba(208, 5, 5, 0.85) !important;
+}
+
+.required-star {
+  color: red;
+}
+
+.photo-cell-container {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.photo-cell {
+    width: 120px;
+    height: 140px;
+    border: 1px dashed #999;
+    border-radius: 6px;
+    background-color: #f8f8f8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.empty-photo-cell {
+    text-align: center;
+    font-size: 13px;
+    color: #555;
+}
+
+.empty-photo-cell p {
+    margin: 5px 0 2px;
+}
+
+.photo-preview-cell {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    text-align: center;
+}
+
+.photo-preview-cell img {
+    width: 100%;
+    height: 95px;
+    object-fit: cover;
+    border-radius: 6px 6px 0 0;
+}
+
+.photo-name {
+    font-size: 11px;
+    padding: 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.remove-photo-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    border: none;
+    background-color: rgba(0, 0, 0, 0.6);
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.create-post-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.form-right {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.form-left {
+    width: 100%;
 }

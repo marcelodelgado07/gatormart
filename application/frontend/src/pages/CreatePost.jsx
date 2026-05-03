@@ -17,6 +17,7 @@ function CreatePost() {
     const [condition, setCondition] = useState("Good");
     const [message, setMessage] = useState("");
     const [errors, setErrors] = useState({});
+    
     const [photos, setPhotos] = useState([]);
 
     const navigate = useNavigate();
@@ -105,27 +106,94 @@ function CreatePost() {
 
 
                     <form onSubmit={handleSubmit} className="create-post-form">
+
+                        <div className="form-right">
+                            <label>Photos: (Up to 4)</label>
+
+                            <div
+                                className="photo-cell-container"
+                                onDrop={handleDrop}
+                                onDragOver={handleDragOver}
+                            >
+                                {[0, 1, 2, 3].map((index) => (
+                                    <label key={index} className="photo-cell">
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            hidden
+                                            onChange={handlePhotoUpload}
+                                        />
+
+                                        {photos[index] ? (
+                                            <div className="photo-preview-cell">
+                                                <img
+                                                    src={photos[index].preview}
+                                                    alt={`Preview ${index + 1}`}
+                                                />
+
+                                                <div className="photo-name">
+                                                    {photos[index].file.name}
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    className="remove-photo-btn"
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        removePhoto(index);
+                                                    }}
+                                                >
+                                                    ✕
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <div className="empty-photo-cell">
+                                                <span className="drop-icon">📷</span>
+                                                <p>Photo {index + 1}</p>
+                                                <small>Click or drag</small>
+                                            </div>
+                                        )}
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
                         <div className="form-left">
                             <div>
-                                <label>Title:</label>
+                                <label>
+                                    Title <span className="required-star">*</span>
+                                </label>
                                 <input
                                     type="text"
                                     placeholder="Enter item title"
                                     value={title}
-                                    onChange={(e) => setTitle(e.target.value)}
+                                    onChange={(e) => {
+                                        setTitle(e.target.value);
+
+                                        setErrors((prevErrors) => ({
+                                            ...prevErrors,
+                                            title: e.target.value.trim() ? "" : "Required field",
+                                        }));
+                                    }}
                                 />
-                                {errors.title && <p className="error">{errors.title}</p>}
                             </div>
 
                             <div>
-                                <label>Description:</label>
+                                <label>
+                                    Description <span className="required-star">*</span>
+                                </label>
                                 <textarea
                                     placeholder="Enter item description"
                                     value={description}
-                                    onChange={(e) => setDescription(e.target.value)}
+                                    onChange={(e) => {
+                                        setDescription(e.target.value);
+
+                                        setErrors((prevErrors) => ({
+                                            ...prevErrors,
+                                            description: e.target.value.trim() ? "" : "Required field",
+                                        }));
+                                    }}
                                     maxLength={400}
                                 />
-
 
                                 {description.length >= 350 && description.length < 400 && (
                                     <p className="limit-warning">
@@ -136,32 +204,46 @@ function CreatePost() {
                             </div>
 
                             <div>
-                                <label>Price:</label>
+                                <label>
+                                    Price <span className="required-star">*</span>
+                                </label>
                                 <input
                                     type="number"
                                     step="0.01"
                                     min="0"
                                     placeholder="Enter price"
                                     value={price}
-                                    onChange={(e) => setPrice(e.target.value)}
+                                    onChange={(e) => {
+                                        setPrice(e.target.value);
+
+                                        setErrors((prevErrors) => ({
+                                            ...prevErrors,
+                                            price: e.target.value.trim() ? "" : "Required field",
+                                        }));
+                                    }}
                                 />
-                                {errors.price && <p className="error">{errors.price}</p>}
                             </div>
 
                             <div>
-                                <label>Category:</label>
+                                <label>
+                                    Category <span className="required-star">*</span>
+                                </label>
                                 <select
                                     value={categoryId}
-                                    onChange={(e) => setCategoryId(e.target.value)}
+                                    onChange={(e) => {
+                                        setCategoryId(e.target.value);
+
+                                        setErrors((prevErrors) => ({
+                                            ...prevErrors,
+                                            categoryId: e.target.value.trim() ? "" : "Required field",
+                                        }));
+                                    }}
                                 >
                                     <option value="">Select category</option>
                                     <option value="1">Books</option>
                                     <option value="2">Electronics</option>
                                     <option value="3">Furniture</option>
                                 </select>
-                                {errors.categoryId && (
-                                    <p className="error">{errors.categoryId}</p>
-                                )}
                             </div>
 
                             <div>
@@ -180,65 +262,7 @@ function CreatePost() {
                             <button type="submit">Create Post</button>
                         </div>
 
-                        <div className="form-right">
-                            <label>Photos: (Up to 4)</label>
-
-                            <label
-                                className="photo-drop-box"
-                                onDrop={handleDrop}
-                                onDragOver={handleDragOver}
-                            >
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    multiple
-                                    hidden
-                                    onChange={handlePhotoUpload}
-                                />
-
-                                {photos.length > 0 ? (
-                                    <div className={`photo-preview-grid photo-count-${photos.length}`}>
-                                        {photos.map((photo, index) => (
-                                            <div key = {index} className="photo-wrapper">
-                                                <img
-                                                    src={photo.preview}
-                                                    alt={`Preview ${index + 1}`}
-                                                />
-
-                                                <button
-                                                    type="button"
-                                                    className="remove-photo-btn"
-                                                    onClick={(e) => {
-                                                        e.preventDefault();
-                                                        removePhoto(index);
-                                                    }}
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <>
-                                        <span className="drop-icon">📷</span>
-                                        <p>Drag photos or click to upload</p>
-                                        <small>Up to 4 photos</small>
-                                    </>
-                                )}
-                            </label>
-
-                            {photos.length > 0 && (
-                                <div className="photo-url-list">
-                                    {photos.map((photo, index) => (
-                                        <p key={index}>
-                                            Photo {index + 1}: {photo.preview}
-                                        </p>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
                     </form>
-
                     {message && <p className="success-message">{message}</p>}
                 </div>
             </div>
