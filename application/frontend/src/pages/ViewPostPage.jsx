@@ -13,31 +13,18 @@ function ViewPostPage() {
     const [error, setError] = useState("");
     const [meetupSent, setMeetupSent] = useState(false);
     const [selectedImage, setSelectedImage] = useState(null);
-    const [meetupLocation, setMeetupLocation] = useState("");
-    const [meetupDateTime, setMeetupDateTime] = useState("");
     const [meetupMessage, setMeetupMessage] = useState("");
 
     const handleMeetupSubmit = (e) => {
         e.preventDefault();
 
-        if (!meetupSent) {
-            // First click: submit the meetup request
-            console.log("Meetup request submitted:", {
-                postId,
-                location: meetupLocation,
-                dateTime: meetupDateTime,
-            });
-            setMeetupSent(true);
-        } else {
-            // Second click: send the message
-            console.log("Message sent to seller:", {
-                postId,
-                message: meetupMessage,
-            });
-            // Optional: clear the textarea after sending
-            setMeetupMessage("");
-            alert("Message sent to seller!");
-        }
+        console.log("Message sent to seller:", {
+            postId,
+            message: meetupMessage,
+        });
+
+        setMeetupSent(true);
+        setMeetupMessage("");
     };
 
     // useEffect(() => {
@@ -125,7 +112,19 @@ function ViewPostPage() {
     }
 
     const images = post.images || [];
-    const mainImage = images[0] || "/placeholder-image.png";
+    const mainImage = selectedImage || images[0] || "/placeholder-image.png";
+
+    const currentImageIndex = images.indexOf(mainImage);
+
+    const handlePrevImage = () => {
+        const newIndex = currentImageIndex <= 0 ? images.length - 1 : currentImageIndex - 1;
+        setSelectedImage(images[newIndex]);
+    };
+
+    const handleNextImage = () => {
+        const newIndex = currentImageIndex === images.length - 1 ? 0 : currentImageIndex + 1;
+        setSelectedImage(images[newIndex]);
+    };
 
     return (
         <div className="page">
@@ -157,21 +156,41 @@ function ViewPostPage() {
                     <div className="left-column">
                         <section className="image-gallery">
                             <div className="main-image-wrapper">
+                                {images.length > 1 && (
+                                    <button
+                                        type="button"
+                                        className="image-nav-btn left-btn"
+                                        onClick={handlePrevImage}
+                                    >
+                                        ‹
+                                    </button>
+                                )}
                                 <img
-                                    src={selectedImage || post.images[0]}
+                                    src={mainImage}
                                     alt={post.title}
                                     className="main-image"
                                 />
+
+                                {images.length > 1 && (
+                                    <button
+                                        type="button"
+                                        className="image-nav-btn right-btn"
+                                        onClick={handleNextImage}
+                                    >
+                                        ›
+                                    </button>
+
+                                )}
                             </div>
 
-                            {images.length > 1 && (
+                            {images.length > 0 && (
                                 <div className="thumbnail-grid">
-                                    {images.slice(1, 5).map((img, index) => (
+                                    {images.slice(0, 5).map((img, index) => (
                                         <img
                                             key={index}
                                             src={img}
-                                            alt={`${post.title} ${index + 2}`}
-                                            className={`thumbnail ${selectedImage === img ? "active-thumbnail" : ""}`}
+                                            alt={`${post.title} ${index + 1}`}
+                                            className={`thumbnail ${mainImage === img ? "active-thumbnail" : ""}`}
                                             onClick={() => setSelectedImage(img)}
                                         />
                                     ))}
@@ -200,38 +219,10 @@ function ViewPostPage() {
 
                                 {meetupSent && (
                                     <div className="meetup-success">
-                                        ✅ Meetup request sent! You can now send a message to the seller below.
+                                        Meetup request sent!
                                     </div>
                                 )}
 
-                                <div className="form-group">
-                                    <label>Meetup Location</label>
-                                    <select
-                                        required
-                                        value={meetupLocation}
-                                        onChange={(e) => setMeetupLocation(e.target.value)}
-                                        disabled={meetupSent}
-                                    >
-                                        <option value="">Select a location</option>
-                                        <option value="library">Campus Library</option>
-                                        <option value="student-center">Student Center</option>
-                                        <option value="bookstore">Campus Bookstore</option>
-                                        <option value="cafeteria">Cafeteria</option>
-                                    </select>
-                                </div>
-
-                                <div className="form-group">
-                                    <label>Preferred Date & Time</label>
-                                    <input
-                                        type="datetime-local"
-                                        required
-                                        value={meetupDateTime}
-                                        onChange={(e) => setMeetupDateTime(e.target.value)}
-                                        disabled={meetupSent}
-                                    />
-                                </div>
-
-                                {meetupSent && (
                                     <div className="form-group">
                                         <label>Message to Seller</label>
                                         <textarea
@@ -241,18 +232,12 @@ function ViewPostPage() {
                                             onChange={(e) => setMeetupMessage(e.target.value)}
                                         />
                                     </div>
-                                )}
+
 
                                 <div className="form-group">
                                     <button type="submit" className="meetup-btn">
-                                        {meetupSent ? "Send Message" : "Submit Meetup Request"}
+                                        Send Meetup Message
                                     </button>
-
-                                    {!meetupSent && (
-                                        <p className="meetup-note">
-                                            You can send a message after submitting a meetup request.
-                                        </p>
-                                    )}
                                 </div>
                             </form>
                         </div>
