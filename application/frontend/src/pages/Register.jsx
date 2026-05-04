@@ -64,6 +64,9 @@ function Register() {
           <div className="register-page">
             <div className="register-container">
             <h2>Create an Account</h2>
+            <p className="required-note">
+                <span className="required">*</span> Required fields
+                </p>
             <form onSubmit={handleSubmit}>
 
                 <div>
@@ -113,9 +116,8 @@ function Register() {
                     />
                     {errors.confirm_password && <p className="error">{errors.confirm_password}</p>}
                 </div>
-                <p className="required-note">
-                <span className="required">*</span> Required fields
-                </p>
+                
+                
                 <button type="submit">Register</button>
                 
                 <p className="login-link">
