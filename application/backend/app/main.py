@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import auth, posts
+from app.routers import auth, posts, meetup
 
 # ============================================================
 # GatorMart Backend - Main Application Entry Point
@@ -14,6 +14,7 @@ app = FastAPI()
 
 app.include_router(auth.router)
 app.include_router(posts.router)
+app.include_router(meetup.router)
 
 # Configure CORS (Cross-Origin Resource Sharing)
 # allow_origins=["*"] means any domain can access this API
