@@ -15,6 +15,7 @@ function Login() {
     });
 
     const [errors, setErrors] = useState({});
+    const [success, setSuccess] = useState("");
 
     // Update form fields as user types
     const handleChange = (e) => {
@@ -69,7 +70,8 @@ function Login() {
 
             localStorage.setItem("token", data.token);
             localStorage.setItem("user", JSON.stringify(data.user));
-            window.location.href = "/";
+            setSuccess("Login successful!");
+            setTimeout(() => { window.location.href = "/"; }, 1500);
         } catch (err) {
             setErrors({ general: err.message });
         }
@@ -106,6 +108,7 @@ function Login() {
                     </div>
 
                     {errors.general && <p className="error">{errors.general}</p>}
+                    {success && <p style={{color: "green", fontSize: "14px", marginTop: "8px"}}>Login successful!</p>}
 
                     <button type="submit">Login</button>
 
