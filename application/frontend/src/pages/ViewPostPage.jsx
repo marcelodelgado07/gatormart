@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import "../styles/ViewPostPage.css";
-import macBook1 from "../assets/MacBook_16_1.png";
-import macBook2 from "../assets/MacBook_16_2.png";
-import macBook3 from "../assets/MacBook_16_3.png";
-import macBook4 from "../assets/MacBook_16_4.png";
 
 function ViewPostPage() {
     const { postId } = useParams();
@@ -27,72 +23,40 @@ function ViewPostPage() {
         setMeetupMessage("");
     };
 
-    // useEffect(() => {
-    //     console.log("postId:", postId);
-    //     console.log("fetch URL:", `/api/posts/${postId}`);
-    //     const fetchPost = async () => {
-    //         try {
-    //             setLoading(true);
-    //             setError("");
-    //
-    //             const res = await fetch(`http://localhost:8000/api/posts/${postId}`);
-    //             if (!res.ok) {
-    //                 throw new Error("Failed to fetch post");
-    //             }
-    //
-    //             const data = await res.json();
-    //             setPost(data);
-    //         } catch (err) {
-    //             console.error("Error fetching post:", err);
-    //             setError("Could not load post.");
-    //         } finally{
-    //             setLoading(false);
-    //         }
-    //     };
-    //
-    //     fetchPost();
-    // }, [postId]);
     useEffect(() => {
-        console.log("postId:", postId);
+    const BASE_URL = import.meta.env.VITE_API_URL;
 
-        const fetchPost = async () => {
-            try {
-                setLoading(true);
-                setError("");
+    const fetchPost = async () => {
+        try {
+            setLoading(true);
+            setError("");
 
-                // MOCK DATA
-                const fakePost = {
-                    title: "MacBook Pro 16-inch",
-                    description: "Like new MacBook Pro, barely used. Comes with charger.",
-                    price: 1800,
-                    created_at: new Date().toISOString(),
-                    category_name: "Electronics",
-                    seller_name: "John Doe",
-                    seller_email: "john@example.com",
-                    images: [
-                        macBook1,
-                        macBook2,
-                        macBook3,
-                        macBook4
-                    ]
-                };
+            const res = await fetch(`${BASE_URL}/api/posts/${postId}`);
 
-                // simulate delay
-                setTimeout(() => {
-                    setPost(fakePost);
-                    setSelectedImage(fakePost.images[0]);
-                    setLoading(false);
-                }, 500);
-
-            } catch (err) {
-                console.error("Error:", err);
-                setError("Could not load post.");
-                setLoading(false);
+            if (!res.ok) {
+                throw new Error("Failed to fetch post");
             }
-        };
 
-        fetchPost();
-    }, [postId]);
+            const data = await res.json();
+
+            setPost(data);
+
+            const firstImage =
+                data.images?.[0] ||
+                data.image_url ||
+                "/placeholder-image.png";
+
+            setSelectedImage(firstImage);
+        } catch (err) {
+            console.error("Error:", err);
+            setError("Could not load post.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    fetchPost();
+}, [postId]);
 
 
     if (loading) {
@@ -111,8 +75,16 @@ function ViewPostPage() {
         );
     }
 
-    const images = post.images || [];
+    const images = post.images?.length
+    ? post.images
+    : post.image_url
+        ? [post.image_url]
+        : [];
     const mainImage = selectedImage || images[0] || "/placeholder-image.png";
+    const title = post.title || post.item_title || "Untitled Post";
+    const description = post.description || post.item_description || "No description available.";
+    const price = post.price ?? post.item_price ?? 0;
+    const categoryName = post.category_name || "Category";
 
     const currentImageIndex = images.indexOf(mainImage);
 
@@ -133,14 +105,14 @@ function ViewPostPage() {
                 <div className="breadcrumb-row">
                     <span>Home</span>
                     <span>/</span>
-                    <span>{post.category_name || "Category"}</span>
+                    <span>{categoryName}</span>
                     <span>/</span>
-                    <span className="current">{post.title}</span>
+                    <span className="current">{title}</span>
                 </div>
 
                 <section className="hero-row">
                     <div>
-                        <h1 className="post-title">{post.title}</h1>
+                        <h1 className="post-title">{title}</h1>
                         <p className="post-meta">
                             Posted {post.created_at ? new Date(post.created_at).toLocaleDateString() : "Recently"}
                         </p>
@@ -148,7 +120,7 @@ function ViewPostPage() {
 
                     <div className="price-box">
                         <span className="price-label">Price</span>
-                        <span className="price-value">${Number(post.price).toFixed(2)}</span>
+                        <span className="price-value">${Number(price).toFixed(2)}</span>
                     </div>
                 </section>
 
@@ -167,7 +139,7 @@ function ViewPostPage() {
                                 )}
                                 <img
                                     src={mainImage}
-                                    alt={post.title}
+                                    alt={title}
                                     className="main-image"
                                 />
 
@@ -189,7 +161,7 @@ function ViewPostPage() {
                                         <img
                                             key={index}
                                             src={img}
-                                            alt={`${post.title} ${index + 1}`}
+                                            alt={`${title} ${index + 1}`}
                                             className={`thumbnail ${mainImage === img ? "active-thumbnail" : ""}`}
                                             onClick={() => setSelectedImage(img)}
                                         />
@@ -200,7 +172,7 @@ function ViewPostPage() {
 
                         <section className="description-section">
                             <h2>Description</h2>
-                            <p>{post.description}</p>
+                            <p>{description}</p>
                         </section>
                     </div>
 

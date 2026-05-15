@@ -1,40 +1,46 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { teamMembers } from "../template/TeamData";
 import "../styles/Home.css";
-import deskChairImg from "../assets/DeskChair.png";
-import javaTextBookImg from "../assets/JavaTextBook.png";
-import macBookImg from "../assets/MacBook_16_1.png";
-
 function Home() {
 
     const navigate = useNavigate();
+    const [results, setResults] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-// FAKE DATA FOR TESTING PURPOSES ONLY - DELETE THIS BEFORE CONNECTING TO BACKEND
-    const fakeResults = [
-        {
-            post_id: 1,
-            item_title: "Java Textbook",
-            item_description: "Used textbook in good condition",
-            item_price: 20,
-            image_url: javaTextBookImg
-        },
-        {
-            post_id: 2,
-            item_title: "Desk Chair",
-            item_description: "Comfortable chair for studying",
-            item_price: 35,
-            image_url: deskChairImg
-        },
-        {
-            post_id: 3,
-            item_title: "Laptop",
-            item_description: "Secondhand electronics item",
-            item_price: 1800,
-            image_url: macBookImg
-        }
-    ];
-// END OF FAKE DATA -------------------------------------------------------------
+    const BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
+    const getImageUrl = (url) => {
+        if (!url) return "/placeholder-image.png";
+        if (url.startsWith("http")) return url;
+        return `${BASE_URL}${url}`;
+    };
+
+    useEffect(() => {
+        const fetchPosts = async () => {
+            try {
+                setLoading(true);
+                setError("");
+
+                const res = await fetch(`${BASE_URL}/api/posts/search`);
+
+                if (!res.ok) {
+                    throw new Error("Failed to fetch posts");
+                }
+
+                const data = await res.json();
+                setResults(data.results || []);
+            } catch (err) {
+                console.error("Error fetching posts:", err);
+                setError("Could not load posts.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchPosts();
+    }, [BASE_URL]);
 
     return (
         <div className="home-page">
@@ -93,12 +99,14 @@ function Home() {
                             </select>
                         </div>
 
+                        {loading && <p>Loading posts...</p>}
+                        {error && <p>{error}</p>}
+
                         <div className="post-grid">
-                            {fakeResults.map((item) => (
+                            {results.map((item) => (
                                 <div className="post-card" key={item.post_id}>
                                     <div className="post-image-wrapper">
-                                        <img src={item.image_url} alt={item.item_title}/>
-                                        <span className="price-tag">${item.item_price}</span>
+                                    <img src={getImageUrl(item.image_url)} alt={item.item_title} />                                        <span className="price-tag">${item.item_price}</span>
                                     </div>
 
                                     <div className ="post-info">
