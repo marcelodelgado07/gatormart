@@ -1,7 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import auth, posts, meetup
 
+from app.routers import auth, posts, meetup
+from fastapi.staticfiles import StaticFiles
+import os
 # ============================================================
 # GatorMart Backend - Main Application Entry Point
 # This file defines all API endpoints for the GatorMart
@@ -12,9 +14,14 @@ from app.routers import auth, posts, meetup
 
 app = FastAPI()
 
+
 app.include_router(auth.router)
 app.include_router(posts.router)
 app.include_router(meetup.router)
+
+# Serve uploaded images as static files
+os.makedirs("app/static/images", exist_ok=True)
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 # Configure CORS (Cross-Origin Resource Sharing)
 # allow_origins=["*"] means any domain can access this API

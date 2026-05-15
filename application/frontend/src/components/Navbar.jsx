@@ -65,7 +65,8 @@ const Navbar = () => {
             >
                 Login
             </button>
-
+            
+             {/* Account Management button - added by Guiran Liu */}
             <button
                 type="button"
                 onClick={() => navigate("/user")}
