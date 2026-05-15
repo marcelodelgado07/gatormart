@@ -18,6 +18,7 @@ function Register() {
     });
 
     const [errors, setErrors] = useState({});
+    const [message, setMessage] = useState("");
 
     // Update form fields as user types
     const handleChange = (e) => {
@@ -47,18 +48,42 @@ function Register() {
         return newErrors;
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        const newErrors = validate();
-
-        if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors);
-        } else {
-            setErrors({});
-            // TODO: connect to backend API
-            console.log("Form submitted:", formData);
+    const handleSubmit = async (e) => {
+    e.preventDefault();
+    const newErrors = validate();
+    if (Object.keys(newErrors).length > 0) {
+        setErrors(newErrors);
+    } else {
+        setErrors({});
+        const BASE_URL = import.meta.env.VITE_API_URL;
+        try {
+            const res = await fetch(`${BASE_URL}/api/auth/register`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    sfsu_email: formData.sfsu_email.trim(),
+                    display_name: formData.display_name.trim(),
+                    password: formData.password
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || "Registration failed");
+            
+            // Save token and user info
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("user", JSON.stringify(data.user));
+            
+            
+            // Show success message then redirect
+            setMessage("Registration successful! Redirecting to home...");
+            setTimeout(() => {
+                window.location.href = "/";
+            }, 2000);
+        } catch (err) {
+            setErrors({ general: err.message });
         }
-    };
+    }
+};
 
     return (
           <div className="register-page">
@@ -117,7 +142,7 @@ function Register() {
                     {errors.confirm_password && <p className="error">{errors.confirm_password}</p>}
                 </div>
                 
-                
+                {errors.general && <p className="error">{errors.general}</p>}
                 <button type="submit">Register</button>
                 
                 <p className="login-link">
@@ -125,6 +150,7 @@ function Register() {
                 </p>
 
             </form>
+             {message && <p className="success-message">{message}</p>}
             </div>
         </div>
     );
