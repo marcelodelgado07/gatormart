@@ -18,6 +18,7 @@ function Register() {
     });
 
     const [errors, setErrors] = useState({});
+    const [message, setMessage] = useState("");
 
     // Update form fields as user types
     const handleChange = (e) => {
@@ -72,8 +73,12 @@ function Register() {
             localStorage.setItem("token", data.token);
             localStorage.setItem("user", JSON.stringify(data.user));
             
-            // Redirect to home
-            window.location.href = "/";
+            
+            // Show success message then redirect
+            setMessage("Registration successful! Redirecting to home...");
+            setTimeout(() => {
+                window.location.href = "/";
+            }, 2000);
         } catch (err) {
             setErrors({ general: err.message });
         }
@@ -145,6 +150,7 @@ function Register() {
                 </p>
 
             </form>
+             {message && <p className="success-message">{message}</p>}
             </div>
         </div>
     );
