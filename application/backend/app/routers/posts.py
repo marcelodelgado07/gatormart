@@ -2,27 +2,40 @@
 # app/routers/posts.py
 # GatorMart - Posts Router
 # Handles marketplace listing creation and retrieval
+# Includes secure image upload with file type validation
 # Author: Guiran Liu (Backend Lead)
 # Team 3 - CSC648/848 Spring 2026
 # =============================================================
 
-from fastapi import APIRouter, HTTPException, Header
+from fastapi import APIRouter, HTTPException, Header, UploadFile, File, Form
 from pydantic import BaseModel
 from typing import Optional
 import jwt
+import uuid
+import os
+from PIL import Image
+import io
 from app.config.db import get_connection
 
-# Create router with /api/posts prefix for all post endpoints
+
 router = APIRouter(prefix="/api/posts", tags=["posts"])
+
 SECRET_KEY = "CHANGE_ME"
+
+# Allowed image types - both extension and magic bytes
+ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
+MAX_FILE_SIZE = 2 * 1024 * 1024  # 2MB in bytes
+
+# Directory to save uploaded images
+UPLOAD_DIR = "app/static/images"
 
 # =============================================================
 # Helper: Verify User Identity from JWT Token
 # Extracts and decodes the Bearer token from request header
-# Returns the decoded payload (contains user_id and email)
-# Raises 401 error if token is missing or invalid
+# Returns decoded payload (contains user_id and email)
+# Raises 401 if token is missing or invalid
 # =============================================================
-
 def get_current_user(authorization: str = Header(None)):
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -33,26 +46,78 @@ def get_current_user(authorization: str = Header(None)):
     except:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-# ── Request Model ────────────────────────────────────────────
-class CreatePostRequest(BaseModel):
-    category_id: int
-    item_title: str
-    item_description: str
-    item_price: float
-    item_condition: Optional[str] = "Good"
-    image_url: Optional[str] = None
+# =============================================================
+# Helper: Validate and Save Uploaded Image
+# Security checks:
+#   1. File extension must be in allowed list
+#   2. File size must be under 2MB
+#   3. File content verified as real image using Pillow
+#      (prevents fake .png that is actually .exe)
+#   4. File renamed to random UUID to prevent path attacks
+# Returns the saved file URL or raises HTTPException
+# =============================================================
+
+def save_image(file: UploadFile) -> str:
+    # 1. Check file extension
+    ext = os.path.splitext(file.filename)[1].lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"File type not allowed. Allowed: {', '.join(ALLOWED_EXTENSIONS)}"
+        )
+
+    # 2. Read file content
+    contents = file.file.read()
+
+    # 3. Check file size
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=400, detail="File too large. Max size is 2MB")
+
+    # 4. Verify it is a real image using Pillow (magic bytes check)
+    # This catches files that are renamed to look like images but are not
+    try:
+        img = Image.open(io.BytesIO(contents))
+        img.verify()  # Raises exception if not a valid image
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid image file")
+
+    # 5. Save with random UUID filename to prevent path traversal attacks
+    unique_filename = f"{uuid.uuid4()}{ext}"
+    save_path = os.path.join(UPLOAD_DIR, unique_filename)
+
+    with open(save_path, "wb") as f:
+        f.write(contents)
+
+    # Return the public URL path
+    return f"/static/images/{unique_filename}"
+
 
 # =============================================================
 # POST /api/posts - Create a New Listing
-# Requires authentication (Bearer token in header)
-# Automatically assigns the logged-in user as the seller
-# Returns the new post_id on success
+# Accepts multipart/form-data (supports file upload)
+# Requires authentication (Bearer token)
+# Automatically assigns logged-in user as seller
+# Image is optional - validated and saved if provided
 # =============================================================
 
 @router.post("/")
-def create_post(req: CreatePostRequest, authorization: str = Header(None)):
+def create_post(
+    item_title: str = Form(...),
+    item_description: str = Form(...),
+    item_price: float = Form(...),
+    category_id: int = Form(...),
+    item_condition: str = Form("Good"),
+    image: Optional[UploadFile] = File(None),
+    authorization: str = Header(None)
+):
+    # Verify token and get current user
     user = get_current_user(authorization)
-    
+
+    # Handle image upload if provided
+    image_url = None
+    if image and image.filename:
+        image_url = save_image(image)
+
     conn = get_connection()
     try:
         with conn.cursor() as cursor:
@@ -61,22 +126,23 @@ def create_post(req: CreatePostRequest, authorization: str = Header(None)):
                    (category_id, seller_user_id, item_title, item_description,
                     item_price, item_condition, post_status, image_url)
                    VALUES (%s, %s, %s, %s, %s, %s, 'active', %s)""",
-                (req.category_id, user["user_id"], req.item_title,
-                 req.item_description, req.item_price, req.item_condition,
-                 req.image_url)
+                (category_id, user["user_id"], item_title,
+                 item_description, item_price, item_condition, image_url)
             )
             conn.commit()
             post_id = cursor.lastrowid
-        return {"success": True, "post_id": post_id}
+        return {"success": True, "post_id": post_id, "image_url": image_url}
     finally:
         conn.close()
 
+
 # =============================================================
 # GET /api/posts/{post_id} - Get Post Detail
-# No authentication required (public endpoint)
-# Returns full post info including category name,
-# seller display name, and seller SFSU email
-# Displaying seller email is an SFSU-specific feature (M2 req 14.1)
+# Public endpoint - no authentication required
+# Returns full post info including:
+#   - category name
+#   - seller display name
+#   - seller SFSU email (SFSU-specific feature, M2 req 14.1)
 # =============================================================
 
 @router.get("/{post_id}")
