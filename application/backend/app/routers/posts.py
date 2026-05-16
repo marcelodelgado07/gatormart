@@ -135,6 +135,53 @@ def create_post(
     finally:
         conn.close()
 
+# =============================================================
+# G
+# =============================================================
+@router.get("/search")
+def search_posts(category_id: Optional[int] = None, keyword: Optional[str] = None):
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            query = """
+                SELECT p.*, c.category_name,
+                       u.display_name AS seller_name,
+                       u.sfsu_email AS seller_email
+                FROM posts p
+                JOIN categories c ON p.category_id = c.category_id
+                LEFT JOIN users u ON p.seller_user_id = u.user_id
+                WHERE p.post_status = 'active'
+            """
+            params = []
+
+            if category_id:
+                query += " AND p.category_id = %s"
+                params.append(category_id)
+
+            if keyword:
+                query += """
+                    AND (
+                        p.item_title LIKE %s
+                        OR p.item_description LIKE %s
+                        OR c.category_name LIKE %s
+                    )
+                """
+                search_term = f"%{keyword}%"
+                params.extend([search_term, search_term, search_term])
+
+            query += " ORDER BY p.created_at DESC"
+
+            cursor.execute(query, params)
+            results = cursor.fetchall()
+
+        return {
+            "count": len(results),
+            "results": results
+        }
+    finally:
+        conn.close()
+
+
 
 # =============================================================
 # GET /api/posts/{post_id} - Get Post Detail
