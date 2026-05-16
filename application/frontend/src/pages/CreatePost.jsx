@@ -4,7 +4,7 @@
  *
  * Author: Kyler Simmons Ayala
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import NavBar from "../components/Navbar";
 import "../styles/CreatePost.css";
@@ -21,6 +21,13 @@ function CreatePost() {
     const [photos, setPhotos] = useState([]);
 
     const navigate = useNavigate();
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            navigate("/login");
+        }
+    }, [navigate]);
 
     const addPhotos = (files) => {
         const imageFiles = Array.from(files)
