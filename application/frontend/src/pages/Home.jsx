@@ -1,40 +1,24 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { teamMembers } from "../template/TeamData";
 import "../styles/Home.css";
-import deskChairImg from "../assets/DeskChair.png";
-import javaTextBookImg from "../assets/JavaTextBook.png";
-import macBookImg from "../assets/MacBook_16_1.png";
 
 function Home() {
 
     const navigate = useNavigate();
 
-// FAKE DATA FOR TESTING PURPOSES ONLY - DELETE THIS BEFORE CONNECTING TO BACKEND
-    const fakeResults = [
-        {
-            post_id: 1,
-            item_title: "Java Textbook",
-            item_description: "Used textbook in good condition",
-            item_price: 20,
-            image_url: javaTextBookImg
-        },
-        {
-            post_id: 2,
-            item_title: "Desk Chair",
-            item_description: "Comfortable chair for studying",
-            item_price: 35,
-            image_url: deskChairImg
-        },
-        {
-            post_id: 3,
-            item_title: "Laptop",
-            item_description: "Secondhand electronics item",
-            item_price: 1800,
-            image_url: macBookImg
-        }
-    ];
-// END OF FAKE DATA -------------------------------------------------------------
+    const [results, setResults] = useState([]);
+
+    {/* API call */}
+    useEffect(() => {
+        const fetchPosts = async () => {
+            const BASE_URL = import.meta.env.VITE_API_URL;
+            const res = await fetch(`${BASE_URL}/api/posts/search`);
+            const data = await res.json();
+            setResults(data.results);
+        };
+        fetchPosts();
+    }, []);
 
     return (
         <div className="home-page">
@@ -94,7 +78,7 @@ function Home() {
                         </div>
 
                         <div className="post-grid">
-                            {fakeResults.map((item) => (
+                            {results.map((item) => (
                                 <div className="post-card" key={item.post_id}>
                                     <div className="post-image-wrapper">
                                         <img src={item.image_url} alt={item.item_title}/>
