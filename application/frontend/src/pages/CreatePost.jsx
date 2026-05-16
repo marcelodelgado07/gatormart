@@ -4,7 +4,7 @@
  *
  * Author: Kyler Simmons Ayala
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import NavBar from "../components/Navbar";
 import "../styles/CreatePost.css";
@@ -21,6 +21,13 @@ function CreatePost() {
     const [photos, setPhotos] = useState([]);
 
     const navigate = useNavigate();
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            navigate("/login");
+        }
+    }, [navigate]);
 
     const addPhotos = (files) => {
         const imageFiles = Array.from(files)
@@ -49,8 +56,7 @@ function CreatePost() {
         e.preventDefault();
     };
 
-    const handleSubmit = (e) => {
-
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         const newErrors = {};
@@ -66,28 +72,59 @@ function CreatePost() {
         }
 
         setErrors({});
+        setMessage("");
 
-        const postData = {
-            item_title: title,
-            item_description: description,
-            item_price: parseFloat(price),
-            category_id: parseInt(categoryId),
-            item_condition: condition,
-            photos: photos.map((photo) => photo.file),
-        };
+        const BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+        const token = localStorage.getItem("token");
 
-        console.log("Post submitted:", postData);
+        if (!token) {
+            setMessage("You must be logged in to create a post.");
+            return;
+        }
 
-        setMessage("Post submitted successfully!");
+        const formData = new FormData();
 
-        setTitle("");
-        setDescription("");
-        setPrice("");
-        setCategoryId("");
-        setCondition("Good");
-        setPhotos([]);
+        formData.append("item_title", title);
+        formData.append("item_description", description);
+        formData.append("item_price", parseFloat(price));
+        formData.append("category_id", parseInt(categoryId));
+        formData.append("item_condition", condition);
 
-        navigate("/Post-Submitted");
+        if (photos.length > 0) {
+            formData.append("image", photos[0].file);
+        }
+
+        try {
+            const res = await fetch(`${BASE_URL}/api/posts/`, {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                body: formData,
+            });
+
+            if (!res.ok) {
+                throw new Error("Failed to create post");
+            }
+
+            const data = await res.json();
+
+            console.log("Post created:", data);
+
+            setMessage("Post submitted successfully!");
+
+            setTitle("");
+            setDescription("");
+            setPrice("");
+            setCategoryId("");
+            setCondition("Good");
+            setPhotos([]);
+
+            navigate("/Post-Submitted");
+        } catch (err) {
+            console.error("Error creating post:", err);
+            setMessage("Could not create post.");
+        }
     };
 
     const removePhoto = (indexToRemove) => {
