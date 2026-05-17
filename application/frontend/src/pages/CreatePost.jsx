@@ -49,8 +49,7 @@ function CreatePost() {
         e.preventDefault();
     };
 
-    const handleSubmit = (e) => {
-
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         const newErrors = {};
@@ -67,27 +66,45 @@ function CreatePost() {
 
         setErrors({});
 
-        const postData = {
-            item_title: title,
-            item_description: description,
-            item_price: parseFloat(price),
-            category_id: parseInt(categoryId),
-            item_condition: condition,
-            photos: photos.map((photo) => photo.file),
-        };
+        const token = localStorage.getItem("token");
 
-        console.log("Post submitted:", postData);
+        if (!token) {
+            navigate("/login");
+            return;
+        }
 
-        setMessage("Post submitted successfully!");
+        try {
+            const BASE_URL = import.meta.env.VITE_API_URL;
+            const formData = new FormData();
 
-        setTitle("");
-        setDescription("");
-        setPrice("");
-        setCategoryId("");
-        setCondition("Good");
-        setPhotos([]);
+            formData.append("item_title", title);
+            formData.append("item_description", description);
+            formData.append("item_price", parseFloat(price));
+            formData.append("category_id", parseInt(categoryId));
+            formData.append("item_condition", condition);
 
-        navigate("/Post-Submitted");
+            photos.forEach((photo, index) => {
+                formData.append(`image${index + 1}`, photo.file);
+            });
+
+            const res = await fetch(`${BASE_URL}/api/posts/`, {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                body: formData,
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.detail || "Failed to create post");
+            }
+
+            navigate("/Post-Submitted");
+        } catch (err) {
+            setErrors({ general: err.message });
+        }
     };
 
     const removePhoto = (indexToRemove) => {
@@ -259,7 +276,7 @@ function CreatePost() {
                                 </select>
                             </div>
 
-                            <button type="submit">Create Post</button>
+                            <button type="submit">Submit Post</button>
                         </div>
 
                     </form>
