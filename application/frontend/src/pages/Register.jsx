@@ -143,6 +143,32 @@ function Register() {
                 </div>
                 
                 {errors.general && <p className="error">{errors.general}</p>}
+                
+                <div className="terms-container">
+                    <input
+                        type="checkbox"
+                        name="terms"
+                        id="terms"
+                        required
+                    />
+                    <label htmlFor="terms" className="terms-label">
+                        I agree to the{" "}
+                        <span className="terms-tooltip">
+                            Terms and Conditions
+                            <span className="tooltip-content">
+                                <strong>GatorMart Terms and Conditions</strong><br /><br />
+                                1. You must be a current SFSU student to use this platform.<br /><br />
+                                2. All listings must be accurate and not misleading.<br /><br />
+                                3. Transactions are conducted between students at your own risk.<br /><br />
+                                4. GatorMart is not responsible for any disputes between buyers and sellers.<br /><br />
+                                5. All meetups must take place in designated safe campus locations.<br /><br />
+                                6. Do not list illegal or prohibited items.<br /><br />
+                                7. GatorMart reserves the right to remove any listing at any time.
+                            </span>
+                        </span>
+                    </label>
+                </div>
+                
                 <button type="submit">Register</button>
                 
                 <p className="login-link">
