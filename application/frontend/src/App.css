@@ -4,38 +4,8 @@
   padding: 0;
 }
 
-.navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1000;
-
-  display: flex;
-  gap: 10px;
-  padding: 10px 16px;
-  background: #eee;
-  align-items: center;
-}
-
-.navbar select,
-.navbar input,
-.navbar button {
-  font-size: 16px;
-}
-
-.navbar input {
-  flex: 1;
-  padding: 6px;
-}
-
-.navbar button {
-  cursor: pointer;
-  padding: 6px 10px;
-}
-
 .app-content {
-  margin-top: 60px;
+  margin-top: 80px;
 }
 
 .search-results-container {
@@ -87,4 +57,100 @@
 .price {
     font-weight: bold;
     font-size: 18px;
+}
+
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+
+    width: 100%;
+    background-color: #6b46c1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 32px;
+    box-sizing: border-box;
+}
+
+.navbar-left,
+.navbar-right {
+    display: flex;
+    align-items: center;
+}
+
+.navbar-left {
+    gap: 20px;
+}
+
+.navbar-right {
+    gap: 14px;
+    margin-left: auto;
+}
+
+.navbar-logo-button {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.navbar-logo-button:hover {
+    background: transparent;
+}
+
+.navbar-logo {
+    height: 48px;
+    width: auto;
+    object-fit: contain;
+}
+
+.navbar-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.navbar-select,
+.navbar-input {
+    background-color: #f3f4f6;
+    color: #333;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 14px;
+}
+
+.navbar-input {
+    min-width: 220px;
+}
+
+.navbar-button {
+    background-color: #e5e7eb;
+    color: #333;
+    text-decoration: none;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+}
+
+.navbar-button:hover {
+    background-color: #d1d5db;
+}
+
+.navbar-search-button {
+    padding: 9px 13px;
+}
+
+.navbar-greeting {
+    color: white;
+    font-weight: 500;
+    white-space: nowrap;
 }
