@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import logo from "../assets/logo.png";
 
 const Navbar = () => {
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState("");
     const navigate = useNavigate();
 
-    const user = JSON.parse(localStorage.getItem("user"));
+    const user = JSON.parse(localStorage.getItem("user") || ("null"));
     const isLoggedIn = !!user;
 
     const handleSearch = (e) => {
@@ -44,85 +45,92 @@ const Navbar = () => {
 
     return (
         <nav className="navbar">
-            <button
-                type="button"
-                onClick={() => navigate("/")}
-            >
-                Home
-            </button>
-        
-            {/* Dropdown categories here */}
-            <form onSubmit={handleSearch}>
-                <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
+            <div className="navbar-left">
+                <button
+                    type="button"
+                    className="navbar-logo-button"
+                    onClick={() => navigate("/")}
                 >
-                    <option value="">All</option> {/* Value is equal to the backend's category ID */}
-                    <option value="1">Books</option>
-                    <option value="2">Electronics</option>
-                    <option value="3">Furniture</option>
-                </select>
-
-                {/* Search input */}
-                <input
-                    type="text"
-                    placeholder="Search listings..."
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                />
-
-                {/* Search Button */}
-                <button type="submit">
-                    🔍
+                    <img src={logo} alt="Home" className="navbar-logo" />
                 </button>
-            </form>
 
-            <button
-                type="button"
-                onClick={handleCreatePost}
-            >
-                Create Post
-            </button>
+                <form onSubmit={handleSearch} className="navbar-search">
+                    <select
+                        className="navbar-select"
+                        value={category}
+                        onChange={(e) => setCategory(e.target.value)}
+                    >
+                        <option value="">All</option>
+                        <option value="1">Books</option>
+                        <option value="2">Electronics</option>
+                        <option value="3">Furniture</option>
+                    </select>
 
-            {isLoggedIn ? (
-                <>
-                    <span>
+                    <input
+                        className="navbar-input"
+                        type="text"
+                        placeholder="Search listings..."
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                    />
+
+                    <button type="submit" className="navbar-button navbar-search-button">
+                        🔍
+                    </button>
+                </form>
+            </div>
+
+            <div className="navbar-right">
+                <button
+                    type="button"
+                    className="navbar-button"
+                    onClick={handleCreatePost}
+                >
+                    Create Post
+                </button>
+
+                {isLoggedIn ? (
+                    <>
+                    <span className="navbar-greeting">
                         Hi, {user.display_name || "User"}
                     </span>
 
-                    <button
-                        type="button"
-                        onClick={handleAccount}
-                    >
-                        Account
-                    </button>
+                        <button
+                            type="button"
+                            className="navbar-button"
+                            onClick={handleAccount}
+                        >
+                            Account
+                        </button>
 
-                    <button
-                        type="button"
-                        onClick={handleLogout}
-                    >
-                        Logout
-                    </button>
-                </>
-            ) : (
-                <>
+                        <button
+                            type="button"
+                            className="navbar-button"
+                            onClick={handleLogout}
+                        >
+                            Logout
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <button
+                            type="button"
+                            className="navbar-button"
+                            onClick={() => navigate("/login")}
+                        >
+                            Login
+                        </button>
 
-                    <button
-                        type="button"
-                        onClick={() => navigate("/login")}
-                    >
-                        Login
-                    </button>
-            
-                     {/* Account Management button - added by Guiran Liu */}
-                    <button
-                        type="button"
-                        onClick={() => navigate("/register")}
-                    >
-                        Register
-                    </button>
-                </>
+                        <button
+                            type="button"
+                            className="navbar-button"
+                            onClick={() => navigate("/register")}
+                        >
+                            Register
+                        </button>
+                    </>
                 )}
+            </div>
         </nav>
     );
 };
