@@ -72,6 +72,7 @@ const Navbar = () => {
                         placeholder="Search listings..."
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
+                        maxLength={40}
                     />
 
                     <button type="submit" className="navbar-button navbar-search-button">
