@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import "../styles/ViewPostPage.css";
 
 function ViewPostPage() {
     const { postId } = useParams();
+    const navigate = useNavigate();
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
     const [post, setPost] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -11,16 +13,42 @@ function ViewPostPage() {
     const [selectedImage, setSelectedImage] = useState(null);
     const [meetupMessage, setMeetupMessage] = useState("");
 
-    const handleMeetupSubmit = (e) => {
+    const handleMeetupSubmit = async (e) => {
         e.preventDefault();
 
-        console.log("Message sent to seller:", {
-            postId,
-            message: meetupMessage,
-        });
+        if (!currentUser) {
+            navigate("/login");
+            return;
+        }
 
-        setMeetupSent(true);
-        setMeetupMessage("");
+        try {
+            const BASE_URL = import.meta.env.VITE_API_URL;
+            const token = localStorage.getItem("token");
+
+            const res = await fetch(`${BASE_URL}/api/meetup_requests`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    post_id: postId,
+                    message: meetupMessage,
+                }),
+            });
+
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok) {
+                throw new Error(data.detail || "Failed to send meetup request");
+            }
+
+            setMeetupSent(true);
+            setMeetupMessage("");
+        } catch (err) {
+            console.error("Error sending meetup request:", err);
+            alert(err.message || "Could not send meetup request.");
+        }
     };
 
     useEffect(() => {
@@ -180,8 +208,28 @@ function ViewPostPage() {
                         <div className="seller-card">
                             <h3>Seller Information</h3>
                             <p><strong>Name:</strong> {post.seller_name || "Unknown Seller"}</p>
-                            <p><strong>Email:</strong> {post.seller_email || "Not available"}</p>
-                            <button className="contact-btn">Contact Seller</button>
+                            <p>
+                                <strong>Email:</strong>{" "}
+                                {currentUser ? (
+                                    post.seller_email || "Not available"
+                                ) : (
+                                    <span style={{ color: "gray" }}>Login to view seller email</span>
+                                )}
+                            </p>
+
+                            <button
+                                type="button"
+                                className="contact-btn"
+                                onClick={() => {
+                                    if (!currentUser) {
+                                        navigate("/login");
+                                    } else if (post.seller_email) {
+                                        window.location.href = `mailto:${post.seller_email}`;
+                                    }
+                                }}
+                            >
+                                Contact Seller
+                            </button>
                         </div>
 
                         <div className="meetup-card">
