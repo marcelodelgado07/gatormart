@@ -45,7 +45,15 @@ import { useNavigate } from "react-router-dom";
 
 const SearchResults = ({ results = [], count = 0 }) => {
     const navigate = useNavigate();
-    
+    const BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
+    const getImageUrl = (url) => {
+        if (!url) return "/placeholder-image.png";
+        const firstUrl = url.split(",")[0].trim();
+        if (firstUrl.startsWith("http")) return firstUrl;
+        return `${BASE_URL}${firstUrl}`;
+    };
+        
     return (
         <div className="search-results-container">
             <p className="results-count">{count} items found</p>
@@ -59,7 +67,7 @@ const SearchResults = ({ results = [], count = 0 }) => {
                             style={{ cursor: "pointer" }}
                         >
                             <img
-                                src={item.image_url}
+                                src={getImageUrl(item.image_url)}
                                 alt={item.item_title}
                                 className="result-image"
                             />
