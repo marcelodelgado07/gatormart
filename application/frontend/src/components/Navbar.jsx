@@ -6,6 +6,9 @@ const Navbar = () => {
     const [category, setCategory] = useState("");
     const navigate = useNavigate();
 
+    const user = JSON.parse(localStorage.getItem("user"));
+    const isLoggedIn = !!user;
+
     const handleSearch = (e) => {
         e.preventDefault();
         // Connect to api here
@@ -15,6 +18,27 @@ const Navbar = () => {
         if (category) params.append("category_id", category);
 
         navigate(`/search?${params.toString()}`);
+    };
+
+    const handleCreatePost = () => {
+        if (isLoggedIn) {
+            navigate("/create-post");
+        } else {
+            navigate("/login");
+        }
+    };
+
+    const handleAccount = () => {
+        if (isLoggedIn) {
+            navigate("/user");
+        } else {
+            navigate("/login");
+        }
+    };
+
+    const handleLogout = () => {
+        localStorage.removeItem("user");
+        navigate("/login");
     };
 
     return (
@@ -54,25 +78,50 @@ const Navbar = () => {
 
             <button
                 type="button"
-                onClick={() => navigate("/create-post")}
+                onClick={handleCreatePost}
             >
                 Create Post
             </button>
 
-            <button
-                type="button"
-                onClick={() => navigate("/login")}
-            >
-                Login
-            </button>
+            {isLoggedIn ? (
+                <>
+                    <span>
+                        Hi, {user.username || user.name || "User"}
+                    </span>
+
+                    <button
+                        type="button"
+                        onClick={handleAccount}
+                    >
+                        Account
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                    >
+                        Logout
+                    </button>
+                </>
+            ) : (
+                <>
+
+                    <button
+                        type="button"
+                        onClick={() => navigate("/login")}
+                    >
+                        Login
+                    </button>
             
-             {/* Account Management button - added by Guiran Liu */}
-            <button
-                type="button"
-                onClick={() => navigate("/user")}
-            >
-                Account
-            </button>
+                     {/* Account Management button - added by Guiran Liu */}
+                    <button
+                        type="button"
+                        onClick={() => navigate("/register")}
+                    >
+                        Register
+                    </button>
+                </>
+                )}
         </nav>
     );
 };
