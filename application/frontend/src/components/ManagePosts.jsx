@@ -4,80 +4,111 @@
  * Active, Archived, and Sold sub-tabs.
  *
  * Author: Andres Pineda
+ * Co-Author: Guiran
  */
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "../styles/ManagePosts.css";
 
 function ManagePosts() {
   const [subTab, setSubTab] = useState("active");
+  const [posts, setPosts] = useState({ active: [], archived: [], sold: [] });
+  const [loading, setLoading] = useState(true);
 
-  const [posts, setPosts] = useState({
-    active: [
-      { id: 1, title: "Calculus: Early Transcendentals (8th ed.)", price: 45, category: "Books", condition: "Good", postedAt: "2026-04-18", imageUrl: "/images/DemoImages/CalculusTB.jpg" },
-      { id: 2, title: "IKEA desk lamp — barely used", price: 12, category: "Furniture", condition: "Like New", postedAt: "2026-04-21", imageUrl: "/images/DemoImages/DeskLamp.jpg" },
-      { id: 3, title: "Logitech MX Master 3 mouse", price: 60, category: "Electronics", condition: "Good", postedAt: "2026-04-23", imageUrl: "/images/DemoImages/ComputerMouse.jpg" },
-    ],
-    archived: [
-      { id: 4, title: "Old chemistry textbook", price: 20, category: "Books", condition: "Fair", postedAt: "2026-03-02", archivedAt: "2026-04-10", imageUrl: "/images/DemoImages/ChemistryTB.jpg" },
-      { id: 5, title: "Mini fridge — moved out", price: 80, category: "Furniture", condition: "Good", postedAt: "2026-02-15", archivedAt: "2026-03-30", imageUrl: "/images/DemoImages/MiniFridge.jpg" },
-    ],
-    sold: [
-      { id: 6, title: "iPad Air (2022) 64GB", price: 320, category: "Electronics", condition: "Like New", postedAt: "2026-03-10", soldAt: "2026-03-25", soldTo: "@maria_g", imageUrl: "/images/DemoImages/Ipad.jpg" },
-      { id: 7, title: "Operating Systems textbook (Silberschatz)", price: 35, category: "Books", condition: "Good", postedAt: "2026-02-20", soldAt: "2026-03-05", soldTo: "@kyler", imageUrl: "/images/DemoImages/ProgrammingTB.jpg" },
-    ],
-});
+  const BASE_URL = import.meta.env.VITE_API_URL;
+  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const userId = storedUser.user_id;
+  const token = localStorage.getItem("token");
 
-  const handleArchive = (id) => {
-    setPosts((prev) => {
-      const post = prev.active.find((p) => p.id === id);
+  useEffect(() => {
+    if (!userId) return;
+    const fetchPosts = async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/api/posts/search?seller_user_id=${userId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
+        const allPosts = data.results || [];
+        setPosts({
+          active:   allPosts.filter(p => p.post_status === "active"),
+          archived: allPosts.filter(p => p.post_status === "archived"),
+          sold:     allPosts.filter(p => p.post_status === "sold"),
+        });
+      } catch (err) {
+        console.error("Failed to load posts:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPosts();
+  }, [userId]);
+
+  const updatePostStatus = async (postId, newStatus) => {
+    try {
+      await fetch(`${BASE_URL}/api/posts/${postId}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ post_status: newStatus })
+      });
+    } catch (err) {
+      console.error("Failed to update post:", err);
+    }
+  };
+
+  const handleArchive = async (id) => {
+    await updatePostStatus(id, "archived");
+    setPosts(prev => {
+      const post = prev.active.find(p => p.post_id === id);
       if (!post) return prev;
       return {
         ...prev,
-        active: prev.active.filter((p) => p.id !== id),
-        archived: [...prev.archived, { ...post, archivedAt: new Date().toISOString().slice(0, 10) }],
+        active: prev.active.filter(p => p.post_id !== id),
+        archived: [...prev.archived, { ...post, post_status: "archived" }],
       };
     });
   };
 
-  const handleMarkSold = (id) => {
-    setPosts((prev) => {
-      const post = prev.active.find((p) => p.id === id);
+  const handleMarkSold = async (id) => {
+    await updatePostStatus(id, "sold");
+    setPosts(prev => {
+      const post = prev.active.find(p => p.post_id === id);
       if (!post) return prev;
       return {
         ...prev,
-        active: prev.active.filter((p) => p.id !== id),
-        sold: [...prev.sold, { ...post, soldAt: new Date().toISOString().slice(0, 10), soldTo: "@buyer" }],
+        active: prev.active.filter(p => p.post_id !== id),
+        sold: [...prev.sold, { ...post, post_status: "sold" }],
       };
     });
   };
 
-  const handleRestore = (id) => {
-    setPosts((prev) => {
-      const post = prev.archived.find((p) => p.id === id);
+  const handleRestore = async (id) => {
+    await updatePostStatus(id, "active");
+    setPosts(prev => {
+      const post = prev.archived.find(p => p.post_id === id);
       if (!post) return prev;
-      const { archivedAt, ...rest } = post;
       return {
         ...prev,
-        archived: prev.archived.filter((p) => p.id !== id),
-        active: [...prev.active, rest],
+        archived: prev.archived.filter(p => p.post_id !== id),
+        active: [...prev.active, { ...post, post_status: "active" }],
       };
     });
-  };
-
-  const handlePermanentDelete = (id) => {
-    if (!window.confirm("Permanently delete this post? This cannot be undone.")) return;
-    setPosts((prev) => ({ ...prev, archived: prev.archived.filter((p) => p.id !== id) }));
   };
 
   const renderPostCard = (post, actions) => (
-    <li key={post.id} className="manage-posts-item">
-      <img src={post.imageUrl} alt={post.title} className="manage-posts-item-image" />
+    <li key={post.post_id} className="manage-posts-item">
+      {post.image_url && (
+        <img
+          src={post.image_url.startsWith("http") ? post.image_url : `${BASE_URL}${post.image_url}`}
+          alt={post.item_title}
+          className="manage-posts-item-image"
+        />
+      )}
       <div className="manage-posts-item-info">
-        <div className="manage-posts-item-title">{post.title}</div>
+        <div className="manage-posts-item-title">{post.item_title}</div>
         <div className="manage-posts-item-meta">
-          ${post.price} · {post.category} · {post.condition}
-          {post.archivedAt && ` · archived ${post.archivedAt}`}
-          {post.soldAt && ` · sold ${post.soldAt} to ${post.soldTo}`}
+          ${post.item_price} · {post.item_condition}
         </div>
       </div>
       <div className="manage-posts-item-actions">{actions}</div>
@@ -85,14 +116,15 @@ function ManagePosts() {
   );
 
   const renderContent = () => {
+    if (loading) return <p>Loading...</p>;
     if (subTab === "active") {
       if (!posts.active.length) return <p className="manage-posts-empty">You have no active listings.</p>;
       return (
         <ul className="manage-posts-list">
-          {posts.active.map((post) => renderPostCard(post,
+          {posts.active.map(post => renderPostCard(post,
             <>
-              <button className="manage-posts-btn-secondary" onClick={() => handleMarkSold(post.id)}>Mark Sold</button>
-              <button className="manage-posts-btn-danger" onClick={() => handleArchive(post.id)}>Archive</button>
+              <button className="manage-posts-btn-secondary" onClick={() => handleMarkSold(post.post_id)}>Mark Sold</button>
+              <button className="manage-posts-btn-danger" onClick={() => handleArchive(post.post_id)}>Archive</button>
             </>
           ))}
         </ul>
@@ -102,11 +134,8 @@ function ManagePosts() {
       if (!posts.archived.length) return <p className="manage-posts-empty">No archived posts.</p>;
       return (
         <ul className="manage-posts-list">
-          {posts.archived.map((post) => renderPostCard(post,
-            <>
-              <button className="manage-posts-btn-secondary" onClick={() => handleRestore(post.id)}>Restore</button>
-              <button className="manage-posts-btn-danger" onClick={() => handlePermanentDelete(post.id)}>Delete Forever</button>
-            </>
+          {posts.archived.map(post => renderPostCard(post,
+            <button className="manage-posts-btn-secondary" onClick={() => handleRestore(post.post_id)}>Restore</button>
           ))}
         </ul>
       );
@@ -115,11 +144,10 @@ function ManagePosts() {
       if (!posts.sold.length) return <p className="manage-posts-empty">No sold items yet.</p>;
       return (
         <ul className="manage-posts-list">
-          {posts.sold.map((post) => renderPostCard(post, null))}
+          {posts.sold.map(post => renderPostCard(post, null))}
         </ul>
       );
     }
-    return null;
   };
 
   return (
