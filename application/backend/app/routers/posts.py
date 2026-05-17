@@ -221,3 +221,43 @@ def get_post(post_id: int):
         return post
     finally:
         conn.close()
+
+# =============================================================
+# PATCH /api/posts/{post_id}/status - Update Post Status
+# Requires authentication - only post owner can update
+# Used by ManagePosts to mark sold, archive, restore
+# =============================================================
+@router.patch("/{post_id}/status")
+def update_post_status(
+    post_id: int,
+    status_data: dict,
+    authorization: str = Header(None)
+):
+    user = get_current_user(authorization)
+    new_status = status_data.get("post_status")
+
+    if new_status not in ["active", "archived", "sold"]:
+        raise HTTPException(status_code=400, detail="Invalid status")
+
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            # Verify post belongs to current user
+            cursor.execute(
+                "SELECT seller_user_id FROM posts WHERE post_id = %s",
+                (post_id,)
+            )
+            post = cursor.fetchone()
+            if not post:
+                raise HTTPException(status_code=404, detail="Post not found")
+            if post["seller_user_id"] != user["user_id"]:
+                raise HTTPException(status_code=403, detail="Not authorized")
+
+            cursor.execute(
+                "UPDATE posts SET post_status = %s WHERE post_id = %s",
+                (new_status, post_id)
+            )
+            conn.commit()
+        return {"success": True, "post_id": post_id, "post_status": new_status}
+    finally:
+        conn.close()
