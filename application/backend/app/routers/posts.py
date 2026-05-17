@@ -139,7 +139,7 @@ def create_post(
 # G
 # =============================================================
 @router.get("/search")
-def search_posts(category_id: Optional[int] = None, keyword: Optional[str] = None):
+def search_posts(category_id: Optional[int] = None, keyword: Optional[str] = None, seller_user_id: Optional[int] = None):
     conn = get_connection()
     try:
         with conn.cursor() as cursor:
@@ -150,9 +150,13 @@ def search_posts(category_id: Optional[int] = None, keyword: Optional[str] = Non
                 FROM posts p
                 JOIN categories c ON p.category_id = c.category_id
                 LEFT JOIN users u ON p.seller_user_id = u.user_id
-                WHERE p.post_status = 'active'
+                WHERE 1=1
             """
             params = []
+
+            # Only show active posts for public search
+            if not seller_user_id:
+                query += " AND p.post_status = 'active'"
 
             if category_id:
                 query += " AND p.category_id = %s"
@@ -168,6 +172,11 @@ def search_posts(category_id: Optional[int] = None, keyword: Optional[str] = Non
                 """
                 search_term = f"%{keyword}%"
                 params.extend([search_term, search_term, search_term])
+
+            # Filter by seller if seller_user_id is provided
+            if seller_user_id:
+                query += " AND p.seller_user_id = %s"
+                params.append(seller_user_id)
 
             query += " ORDER BY p.created_at DESC"
 
