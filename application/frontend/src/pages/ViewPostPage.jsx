@@ -6,6 +6,18 @@ function ViewPostPage() {
     const { postId } = useParams();
     const navigate = useNavigate();
     const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    const BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+    /**
+     * fixing imge demo issue
+     * Guiran
+     */
+
+    const getImageUrl = (url) => {
+    if (!url) return "/placeholder-image.png";
+    const firstUrl = url.split(",")[0].trim();
+    if (firstUrl.startsWith("http")) return firstUrl;
+    return `${BASE_URL}${firstUrl}`;
+};
     const [post, setPost] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -70,11 +82,9 @@ function ViewPostPage() {
             setPost(data);
 
             const firstImage =
-                data.images?.[0] ||
-                data.image_url ||
-                "/placeholder-image.png";
+            data.images?.[0] ||
+            (data.image_url ? data.image_url.split(",")[0].trim() : "/placeholder-image.png");
 
-            setSelectedImage(firstImage);
         } catch (err) {
             console.error("Error:", err);
             setError("Could not load post.");
@@ -103,11 +113,10 @@ function ViewPostPage() {
         );
     }
 
-    const images = post.images?.length
-    ? post.images
-    : post.image_url
-        ? [post.image_url]
-        : [];
+    const images = post.image_url
+    ? post.image_url.split(",").map(url => getImageUrl(url.trim()))
+    : [];
+    
     const mainImage = selectedImage || images[0] || "/placeholder-image.png";
     const title = post.title || post.item_title || "Untitled Post";
     const description = post.description || post.item_description || "No description available.";
@@ -166,7 +175,7 @@ function ViewPostPage() {
                                     </button>
                                 )}
                                 <img
-                                    src={mainImage}
+                                    src={getImageUrl(mainImage)}
                                     alt={title}
                                     className="main-image"
                                 />

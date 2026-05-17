@@ -101,7 +101,10 @@ function ManagePosts() {
     <li key={post.post_id} className="manage-posts-item">
       {post.image_url && (
         <img
-          src={post.image_url.startsWith("http") ? post.image_url : `${BASE_URL}${post.image_url}`}
+         src={(() => {
+    const firstUrl = post.image_url.split(",")[0].trim();
+    return firstUrl.startsWith("http") ? firstUrl : `${BASE_URL}${firstUrl}`;
+})()}
           alt={post.item_title}
           className="manage-posts-item-image"
         />
