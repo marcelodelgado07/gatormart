@@ -139,7 +139,7 @@ def create_post(
 # G
 # =============================================================
 @router.get("/search")
-def search_posts(category_id: Optional[int] = None, keyword: Optional[str] = None):
+def search_posts(category_id: Optional[int] = None, keyword: Optional[str] = None, seller_user_id: Optional[int] = None):
     conn = get_connection()
     try:
         with conn.cursor() as cursor:
@@ -150,9 +150,13 @@ def search_posts(category_id: Optional[int] = None, keyword: Optional[str] = Non
                 FROM posts p
                 JOIN categories c ON p.category_id = c.category_id
                 LEFT JOIN users u ON p.seller_user_id = u.user_id
-                WHERE p.post_status = 'active'
+                WHERE 1=1
             """
             params = []
+
+            # Only show active posts for public search
+            if not seller_user_id:
+                query += " AND p.post_status = 'active'"
 
             if category_id:
                 query += " AND p.category_id = %s"
@@ -168,6 +172,11 @@ def search_posts(category_id: Optional[int] = None, keyword: Optional[str] = Non
                 """
                 search_term = f"%{keyword}%"
                 params.extend([search_term, search_term, search_term])
+
+            # Filter by seller if seller_user_id is provided
+            if seller_user_id:
+                query += " AND p.seller_user_id = %s"
+                params.append(seller_user_id)
 
             query += " ORDER BY p.created_at DESC"
 
@@ -210,5 +219,45 @@ def get_post(post_id: int):
         if not post:
             raise HTTPException(status_code=404, detail="Post not found")
         return post
+    finally:
+        conn.close()
+
+# =============================================================
+# PATCH /api/posts/{post_id}/status - Update Post Status
+# Requires authentication - only post owner can update
+# Used by ManagePosts to mark sold, archive, restore
+# =============================================================
+@router.patch("/{post_id}/status")
+def update_post_status(
+    post_id: int,
+    status_data: dict,
+    authorization: str = Header(None)
+):
+    user = get_current_user(authorization)
+    new_status = status_data.get("post_status")
+
+    if new_status not in ["active", "archived", "sold"]:
+        raise HTTPException(status_code=400, detail="Invalid status")
+
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            # Verify post belongs to current user
+            cursor.execute(
+                "SELECT seller_user_id FROM posts WHERE post_id = %s",
+                (post_id,)
+            )
+            post = cursor.fetchone()
+            if not post:
+                raise HTTPException(status_code=404, detail="Post not found")
+            if post["seller_user_id"] != user["user_id"]:
+                raise HTTPException(status_code=403, detail="Not authorized")
+
+            cursor.execute(
+                "UPDATE posts SET post_status = %s WHERE post_id = %s",
+                (new_status, post_id)
+            )
+            conn.commit()
+        return {"success": True, "post_id": post_id, "post_status": new_status}
     finally:
         conn.close()

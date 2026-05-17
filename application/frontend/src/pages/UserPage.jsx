@@ -7,6 +7,7 @@
  * Author: Andres Pineda
  * Co-owner: Bart Beltran (Profile section)
  * Navbar: Kyler
+ * Co-Author: Guiran 
  */
 import { useState } from "react";
 import Navbar from "../components/Navbar";
@@ -19,10 +20,11 @@ import "../styles/UserPage.css";
 function UserPage() {
   const [activeTab, setActiveTab] = useState("posts");
 
+  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
   const user = {
-    initials: "--",
-    displayName: "Signed-in user",
-    username: "@username",
+      initials: storedUser.display_name?.charAt(0).toUpperCase() || "?",
+      displayName: storedUser.display_name || "Unknown User",
+      username: storedUser.sfsu_email || "@unknown",
   };
 
   const renderTab = () => {
