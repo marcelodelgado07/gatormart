@@ -37,6 +37,7 @@ const Navbar = () => {
     };
 
     const handleLogout = () => {
+        localStorage.removeItem("token");
         localStorage.removeItem("user");
         navigate("/login");
     };
@@ -86,7 +87,7 @@ const Navbar = () => {
             {isLoggedIn ? (
                 <>
                     <span>
-                        Hi, {user.username || user.name || "User"}
+                        Hi, {user.display_name || "User"}
                     </span>
 
                     <button
