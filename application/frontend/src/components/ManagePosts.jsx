@@ -86,12 +86,13 @@ function ManagePosts() {
   const handleRestore = async (id) => {
     await updatePostStatus(id, "active");
     setPosts(prev => {
-      const post = prev.archived.find(p => p.post_id === id);
+      const post = [...prev.archived, ...prev.sold].find(p => p.post_id === id);
       if (!post) return prev;
       return {
         ...prev,
         archived: prev.archived.filter(p => p.post_id !== id),
         active: [...prev.active, { ...post, post_status: "active" }],
+        sold: prev.sold.filter(p => p.post_id !== id),
       };
     });
   };
@@ -144,7 +145,7 @@ function ManagePosts() {
       if (!posts.sold.length) return <p className="manage-posts-empty">No sold items yet.</p>;
       return (
         <ul className="manage-posts-list">
-          {posts.sold.map(post => renderPostCard(post, null))}
+          {posts.sold.map(post => renderPostCard(post, <button className="manage-posts-btn-secondary" onClick={() => handleRestore(post.post_id)}>Restore</button>))}
         </ul>
       );
     }
