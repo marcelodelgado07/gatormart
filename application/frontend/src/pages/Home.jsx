@@ -10,12 +10,15 @@ function Home() {
     const [error, setError] = useState("");
 
     const BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+    
+    /*Guiran debugging for multi imgs on crateposts*/
 
     const getImageUrl = (url) => {
-        if (!url) return "/placeholder-image.png";
-        if (url.startsWith("http")) return url;
-        return `${BASE_URL}${url}`;
-    };
+    if (!url) return "/placeholder-image.png";
+    const firstUrl = url.split(",")[0].trim();
+    if (firstUrl.startsWith("http")) return firstUrl;
+    return `${BASE_URL}${firstUrl}`;
+};
 
     useEffect(() => {
         const fetchPosts = async () => {
