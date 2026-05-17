@@ -6,8 +6,13 @@ function Home() {
 
     const navigate = useNavigate();
     const [results, setResults] = useState([]);
+    const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [sortBy, setSortBy] = useState("newest");
+    const [minPrice, setMinPrice] = useState("");
+    const [maxPrice, setMaxPrice] = useState("");
+    const [condition, setCondition] = useState([]);
 
     const BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
     
@@ -43,7 +48,32 @@ function Home() {
         };
 
         fetchPosts();
+
+        const fetchCategories = async () => {
+            try {
+                const res = await fetch(`${BASE_URL}/api/categories`);
+                const data = await res.json();
+                setCategories(data.results || []);
+            } catch (err) {
+                console.error("Error fetching categories:", err);
+            }
+        };
+
+        fetchCategories();
     }, [BASE_URL]);
+
+    const filteredResults = results.filter((item) => {
+        if (minPrice && item.item_price < parseFloat(minPrice)) return false;
+        if (maxPrice && item.item_price > parseFloat(maxPrice)) return false;
+        if (condition.length > 0 && !condition.includes(item.item_condition)) return false;
+        return true;
+    });
+
+    const sortedResults = [...filteredResults].sort((a, b) => {
+        if (sortBy === "price_asc") return a.item_price - b.item_price;
+        if (sortBy === "price_desc") return b.item_price - a.item_price;
+        return new Date(b.created_at) - new Date(a.created_at);
+    });
 
     return (
         <div className="home-page">
@@ -70,35 +100,47 @@ function Home() {
 
                             <label>Price Range</label>
                             <div className="price-inputs">
-                                <input placeholder="Min" />
-                                <input placeholder="Max" />
+                                <input 
+                                    placeholder="Min" 
+                                    value={minPrice}
+                                    onChange={(e) => setMinPrice(e.target.value)}
+                                />
+                                <input 
+                                    placeholder="Max"
+                                    value={maxPrice}
+                                    onChange={(e) => setMaxPrice(e.target.value)}
+                                />
                             </div>
 
                             <label>Condition</label>
                             <div className="checkbox-group">
-                                <label><input type="checkbox" /> New</label>
-                                <label><input type="checkbox" /> Like New</label>
-                                <label><input type="checkbox" /> Well Used</label>
+                                <label><input type="checkbox" value="New" onChange={(e) => {
+                                    setCondition(prev => e.target.checked ? [...prev, e.target.value] : prev.filter(c => c !== e.target.value))
+                                }} /> New</label>
+                                <label><input type="checkbox" value="Like New" onChange={(e) => {
+                                    setCondition(prev => e.target.checked ? [...prev, e.target.value] : prev.filter(c => c !== e.target.value))
+                                }} /> Like New</label>
+                                <label><input type="checkbox" value="Well Used" onChange={(e) => {
+                                    setCondition(prev => e.target.checked ? [...prev, e.target.value] : prev.filter(c => c !== e.target.value))
+                                }} /> Well Used</label>
                             </div>
                         </div>
 
                         <div className="sidebar-card">
                             <h3>Currently Available</h3>
-                            <p>Furniture</p>
-                            <p>Textbooks</p>
-                            <p>Electronics</p>
-                            <p>Home Decor</p>
-                            <p>clothing</p>
+                            {categories.map((cat) => (
+                                <p key={cat.category_id}>{cat.category_name}</p>
+                            ))}
                         </div>
                     </aside>
 
                     <section className="postings-section">
                         <div className="section-header">
                             <h2>Recent Postings</h2>
-                            <select>
-                                <option>Newest First</option>
-                                <option>Price: Low to High</option>
-                                <option>Price: High to Low</option>
+                            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                                <option value="newest">Newest First</option>
+                                <option value="price_asc">Price: Low to High</option>
+                                <option value="price_desc">Price: High to Low</option>
                             </select>
                         </div>
 
@@ -106,7 +148,7 @@ function Home() {
                         {error && <p>{error}</p>}
 
                         <div className="post-grid">
-                            {results.map((item) => (
+                            {sortedResults.map((item) => (
                                 <div className="post-card" key={item.post_id}>
                                     <div className="post-image-wrapper">
                                     <img src={getImageUrl(item.image_url)} alt={item.item_title} />                                        <span className="price-tag">${item.item_price}</span>
