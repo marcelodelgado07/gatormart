@@ -56,3 +56,34 @@ CREATE TABLE IF NOT EXISTS meetup_requests (
     FOREIGN KEY (seller_user_id)     REFERENCES users(user_id),
     FOREIGN KEY (meetup_location_id) REFERENCES meetup_locations(meetup_location_id)
 );
+
+-- =============================================================
+-- Messaging tables
+-- One conversation per (post, buyer) pair. Seller is derived
+-- from the post. Messages belong to a conversation.
+-- =============================================================
+
+CREATE TABLE IF NOT EXISTS conversations (
+    conversation_id INT        NOT NULL AUTO_INCREMENT,
+    post_id         INT        NOT NULL,
+    buyer_user_id   INT        NOT NULL,
+    seller_user_id  INT        NOT NULL,
+    created_at      TIMESTAMP  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP  NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (conversation_id),
+    UNIQUE KEY uniq_convo (post_id, buyer_user_id),
+    FOREIGN KEY (post_id)        REFERENCES posts(post_id),
+    FOREIGN KEY (buyer_user_id)  REFERENCES users(user_id),
+    FOREIGN KEY (seller_user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+    message_id      INT        NOT NULL AUTO_INCREMENT,
+    conversation_id INT        NOT NULL,
+    sender_user_id  INT        NOT NULL,
+    body            TEXT       NOT NULL,
+    created_at      TIMESTAMP  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (message_id),
+    FOREIGN KEY (conversation_id) REFERENCES conversations(conversation_id),
+    FOREIGN KEY (sender_user_id)  REFERENCES users(user_id)
+);

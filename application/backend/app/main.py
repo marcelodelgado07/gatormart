@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import auth, posts, meetup
+from app.routers import auth, posts, meetup, messages
 from fastapi.staticfiles import StaticFiles
 import os
 # ============================================================
@@ -18,6 +18,7 @@ app = FastAPI()
 app.include_router(auth.router)
 app.include_router(posts.router)
 app.include_router(meetup.router)
+app.include_router(messages.router)
 
 # Serve uploaded images as static files
 os.makedirs("app/static/images", exist_ok=True)
