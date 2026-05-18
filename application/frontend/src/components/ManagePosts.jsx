@@ -13,7 +13,8 @@ function ManagePosts() {
   const [subTab, setSubTab] = useState("active");
   const [posts, setPosts] = useState({ active: [], archived: [], sold: [] });
   const [loading, setLoading] = useState(true);
-
+  const [confirmingSold, setConfirmingSold] = useState(null);
+  
   const BASE_URL = import.meta.env.VITE_API_URL;
   const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
   const userId = storedUser.user_id;
@@ -83,6 +84,12 @@ function ManagePosts() {
     });
   };
 
+  const confirmMarkSold = async () => {
+    if (!confirmingSold) return;
+    await handleMarkSold(confirmingSold);
+    setConfirmingSold(null);
+  };
+
   const handleRestore = async (id) => {
     await updatePostStatus(id, "active");
     setPosts(prev => {
@@ -127,7 +134,7 @@ function ManagePosts() {
         <ul className="manage-posts-list">
           {posts.active.map(post => renderPostCard(post,
             <>
-              <button className="manage-posts-btn-secondary" onClick={() => handleMarkSold(post.post_id)}>Mark Sold</button>
+              <button className="manage-posts-btn-secondary" onClick={() => setConfirmingSold(post.post_id)}>Mark Sold</button>
               <button className="manage-posts-btn-danger" onClick={() => handleArchive(post.post_id)}>Archive</button>
             </>
           ))}
@@ -163,6 +170,19 @@ function ManagePosts() {
         <button className={`manage-posts-subnav-btn ${subTab === "sold" ? "active" : ""}`} onClick={() => setSubTab("sold")}>Sold ({posts.sold.length})</button>
       </div>
       <div className="manage-posts-content">{renderContent()}</div>
+
+      {confirmingSold && (
+        <div className="manage-posts-modal-overlay" onClick={() => setConfirmingSold(null)}>
+          <div className="manage-posts-modal" onClick={e => e.stopPropagation()}>
+            <h3>Mark as Sold?</h3>
+            <p>Once marked sold, this post will move to your Sold tab. Are you sure?</p>
+            <div className="manage-posts-modal-actions">
+              <button className="manage-posts-btn-secondary" onClick={() => setConfirmingSold(null)}>Cancel</button>
+              <button className="manage-posts-btn-danger" onClick={confirmMarkSold}>Yes, Mark Sold</button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

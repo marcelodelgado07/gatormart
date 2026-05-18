@@ -36,11 +36,42 @@ function MessageThread({ conversation, onMessageSent }) {
   const [draft, setDraft] = useState("");
   const endRef = useRef(null);
 
+  // === Meetup request state ===
+  const [meetupOpen, setMeetupOpen] = useState(false);
+  const [meetupTime, setMeetupTime] = useState("");
+  const [meetupLocationId, setMeetupLocationId] = useState("");
+  const [meetupSent, setMeetupSent] = useState(false);
+  const [meetupError, setMeetupError] = useState("");
+  const [locations, setLocations] = useState([]);
+
+  const BASE_URL = import.meta.env.VITE_API_URL;
+  const token = localStorage.getItem("token");
+
   // Load mock messages whenever the selected conversation changes
   useEffect(() => {
     if (!conversation) return;
     setMessages(MOCK_MESSAGES[conversation.conversation_id] || []);
+    setMeetupOpen(false);
+    setMeetupSent(false);
+    setMeetupError("");
+    setMeetupTime("");
+    setMeetupLocationId("");
   }, [conversation?.conversation_id]);
+
+  // Fetch list of meetup locations once on mount
+  useEffect(() => {
+    const loadLocations = async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/api/meetup_requests/locations`);
+        if (!res.ok) return;
+        const data = await res.json();
+        setLocations(data.results || []);
+      } catch (err) {
+        console.error("Failed to load meetup locations:", err);
+      }
+    };
+    loadLocations();
+  }, []);
 
   // Auto-scroll to bottom on new message
   useEffect(() => {
@@ -58,6 +89,57 @@ function MessageThread({ conversation, onMessageSent }) {
     onMessageSent?.();
   };
 
+  // Send meetup request to backend
+  const sendMeetupRequest = async (e) => {
+    e.preventDefault();
+    setMeetupError("");
+
+    try {
+      const res = await fetch(`${BASE_URL}/api/meetup_requests/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          post_id: conversation.post_id,
+          meetup_location_id: meetupLocationId ? Number(meetupLocationId) : null,
+          requested_time: meetupTime || null,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setMeetupError(data.detail || "Could not send meetup request");
+        return;
+      }
+
+      // Build a confirmation message for the thread
+      const chosenLocation = locations.find(
+        (l) => l.meetup_location_id === Number(meetupLocationId)
+      );
+      const locationText = chosenLocation ? ` at ${chosenLocation.location_name}` : "";
+      const timeText = meetupTime ? ` for ${new Date(meetupTime).toLocaleString()}` : "";
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          message_id: Date.now(),
+          is_mine: true,
+          body: `📍 Meetup requested${locationText}${timeText}.`,
+        },
+      ]);
+      setMeetupSent(true);
+      setMeetupOpen(false);
+      setMeetupTime("");
+      setMeetupLocationId("");
+    } catch (err) {
+      setMeetupError("Network error — please try again");
+    }
+  };
+
+  const isBuyer = conversation.role === "buyer";
 
   return (
     <div className="message-thread">
@@ -66,7 +148,51 @@ function MessageThread({ conversation, onMessageSent }) {
           <div className="thread-title">{conversation.item_title}</div>
           <div className="thread-subtitle">with {conversation.other_user_name}</div>
         </div>
+        {isBuyer && (
+          <button
+            className="btn-small btn-meetup"
+            onClick={() => setMeetupOpen((v) => !v)}
+          >
+            {meetupOpen ? "Cancel" : "Request Meetup"}
+          </button>
+        )}
       </div>
+
+      {/* Inline meetup form */}
+      {meetupOpen && (
+        <form className="meetup-inline-form" onSubmit={sendMeetupRequest}>
+          <label>
+            Proposed Time
+            <input
+              type="datetime-local"
+              value={meetupTime}
+              onChange={(e) => setMeetupTime(e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Location
+            <select
+              value={meetupLocationId}
+              onChange={(e) => setMeetupLocationId(e.target.value)}
+              required
+            >
+              <option value="">Select a location…</option>
+              {locations.map((loc) => (
+                <option key={loc.meetup_location_id} value={loc.meetup_location_id}>
+                  {loc.location_name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className="btn-primary">Send Request</button>
+          {meetupError && <div className="meetup-error">{meetupError}</div>}
+        </form>
+      )}
+
+      {meetupSent && !meetupOpen && (
+        <div className="meetup-confirmation">Meetup request sent ✓</div>
+      )}
 
       {/* Messages */}
       <div className="thread-messages">
@@ -85,7 +211,6 @@ function MessageThread({ conversation, onMessageSent }) {
         <div ref={endRef} />
       </div>
 
-      {/* Composer */}
       <form className="thread-composer" onSubmit={sendMessage}>
         <input
           type="text"

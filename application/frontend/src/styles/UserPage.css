@@ -702,3 +702,22 @@
 .btn-primary:hover {
   background: #3d2070;
 }
+
+.meetup-inline-form select {
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 13px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.meetup-error {
+  padding: 6px 12px;
+  background: #fde2e2;
+  color: #a02020;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  width: 100%;
+}

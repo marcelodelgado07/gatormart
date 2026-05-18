@@ -194,3 +194,25 @@ def update_meetup_status(request_id: int, status: str, authorization: str = Head
         return {"success": True, "status": status}
     finally:
         conn.close()
+        
+# =============================================================
+# GET /api/meetup_requests/locations - List Available Campus Locations
+# Public endpoint (no auth required) — used to populate the
+# location picker in the meetup request form.
+# Returns all rows from meetup_locations table.
+# Author: Andres Pineda
+# =============================================================
+@router.get("/locations")
+def list_meetup_locations():
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """SELECT meetup_location_id, location_name, location_description, campus_area
+                   FROM meetup_locations
+                   ORDER BY location_name"""
+            )
+            results = cursor.fetchall()
+        return {"results": results}
+    finally:
+        conn.close()
