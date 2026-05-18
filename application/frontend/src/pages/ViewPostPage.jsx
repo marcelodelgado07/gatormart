@@ -1,111 +1,100 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import "../styles/ViewPostPage.css";
-import macBook1 from "../assets/MacBook_16_1.png";
-import macBook2 from "../assets/MacBook_16_2.png";
-import macBook3 from "../assets/MacBook_16_3.png";
-import macBook4 from "../assets/MacBook_16_4.png";
 
 function ViewPostPage() {
     const { postId } = useParams();
+    const navigate = useNavigate();
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    const BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+    /**
+     * fixing imge demo issue
+     * Guiran
+     */
+
+    const getImageUrl = (url) => {
+    if (!url) return "/placeholder-image.png";
+    const firstUrl = url.split(",")[0].trim();
+    if (firstUrl.startsWith("http")) return firstUrl;
+    return `${BASE_URL}${firstUrl}`;
+};
     const [post, setPost] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [meetupSent, setMeetupSent] = useState(false);
     const [selectedImage, setSelectedImage] = useState(null);
-    const [meetupLocation, setMeetupLocation] = useState("");
-    const [meetupDateTime, setMeetupDateTime] = useState("");
     const [meetupMessage, setMeetupMessage] = useState("");
 
-    const handleMeetupSubmit = (e) => {
+    const handleMeetupSubmit = async (e) => {
         e.preventDefault();
 
-        if (!meetupSent) {
-            // First click: submit the meetup request
-            console.log("Meetup request submitted:", {
-                postId,
-                location: meetupLocation,
-                dateTime: meetupDateTime,
+        if (!currentUser) {
+            navigate("/login");
+            return;
+        }
+
+        try {
+            const BASE_URL = import.meta.env.VITE_API_URL;
+            const token = localStorage.getItem("token");
+
+            const res = await fetch(`${BASE_URL}/api/meetup_requests`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    post_id: postId,
+                    message: meetupMessage,
+                }),
             });
+
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok) {
+                throw new Error(data.detail || "Failed to send meetup request");
+            }
+
             setMeetupSent(true);
-        } else {
-            // Second click: send the message
-            console.log("Message sent to seller:", {
-                postId,
-                message: meetupMessage,
-            });
-            // Optional: clear the textarea after sending
             setMeetupMessage("");
-            alert("Message sent to seller!");
+        } catch (err) {
+            console.error("Error sending meetup request:", err);
+            alert(err.message || "Could not send meetup request.");
         }
     };
 
-    // useEffect(() => {
-    //     console.log("postId:", postId);
-    //     console.log("fetch URL:", `/api/posts/${postId}`);
-    //     const fetchPost = async () => {
-    //         try {
-    //             setLoading(true);
-    //             setError("");
-    //
-    //             const res = await fetch(`http://localhost:8000/api/posts/${postId}`);
-    //             if (!res.ok) {
-    //                 throw new Error("Failed to fetch post");
-    //             }
-    //
-    //             const data = await res.json();
-    //             setPost(data);
-    //         } catch (err) {
-    //             console.error("Error fetching post:", err);
-    //             setError("Could not load post.");
-    //         } finally{
-    //             setLoading(false);
-    //         }
-    //     };
-    //
-    //     fetchPost();
-    // }, [postId]);
     useEffect(() => {
-        console.log("postId:", postId);
+    const BASE_URL = import.meta.env.VITE_API_URL;
 
-        const fetchPost = async () => {
-            try {
-                setLoading(true);
-                setError("");
+    const fetchPost = async () => {
+        try {
+            setLoading(true);
+            setError("");
 
-                // MOCK DATA
-                const fakePost = {
-                    title: "MacBook Pro 16-inch",
-                    description: "Like new MacBook Pro, barely used. Comes with charger.",
-                    price: 1800,
-                    created_at: new Date().toISOString(),
-                    category_name: "Electronics",
-                    seller_name: "John Doe",
-                    seller_email: "john@example.com",
-                    images: [
-                        macBook1,
-                        macBook2,
-                        macBook3,
-                        macBook4
-                    ]
-                };
+            const res = await fetch(`${BASE_URL}/api/posts/${postId}`);
 
-                // simulate delay
-                setTimeout(() => {
-                    setPost(fakePost);
-                    setSelectedImage(fakePost.images[0]);
-                    setLoading(false);
-                }, 500);
-
-            } catch (err) {
-                console.error("Error:", err);
-                setError("Could not load post.");
-                setLoading(false);
+            if (!res.ok) {
+                throw new Error("Failed to fetch post");
             }
-        };
 
-        fetchPost();
-    }, [postId]);
+            const data = await res.json();
+
+            setPost(data);
+
+            const firstImage =
+            data.images?.[0] ||
+            (data.image_url ? data.image_url.split(",")[0].trim() : "/placeholder-image.png");
+
+        } catch (err) {
+            console.error("Error:", err);
+            setError("Could not load post.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    fetchPost();
+}, [postId]);
 
 
     if (loading) {
@@ -124,8 +113,27 @@ function ViewPostPage() {
         );
     }
 
-    const images = post.images || [];
-    const mainImage = images[0] || "/placeholder-image.png";
+    const images = post.image_url
+    ? post.image_url.split(",").map(url => getImageUrl(url.trim()))
+    : [];
+    
+    const mainImage = selectedImage || images[0] || "/placeholder-image.png";
+    const title = post.title || post.item_title || "Untitled Post";
+    const description = post.description || post.item_description || "No description available.";
+    const price = post.price ?? post.item_price ?? 0;
+    const categoryName = post.category_name || "Category";
+
+    const currentImageIndex = images.indexOf(mainImage);
+
+    const handlePrevImage = () => {
+        const newIndex = currentImageIndex <= 0 ? images.length - 1 : currentImageIndex - 1;
+        setSelectedImage(images[newIndex]);
+    };
+
+    const handleNextImage = () => {
+        const newIndex = currentImageIndex === images.length - 1 ? 0 : currentImageIndex + 1;
+        setSelectedImage(images[newIndex]);
+    };
 
     return (
         <div className="page">
@@ -134,14 +142,14 @@ function ViewPostPage() {
                 <div className="breadcrumb-row">
                     <span>Home</span>
                     <span>/</span>
-                    <span>{post.category_name || "Category"}</span>
+                    <span>{categoryName}</span>
                     <span>/</span>
-                    <span className="current">{post.title}</span>
+                    <span className="current">{title}</span>
                 </div>
 
                 <section className="hero-row">
                     <div>
-                        <h1 className="post-title">{post.title}</h1>
+                        <h1 className="post-title">{title}</h1>
                         <p className="post-meta">
                             Posted {post.created_at ? new Date(post.created_at).toLocaleDateString() : "Recently"}
                         </p>
@@ -149,7 +157,7 @@ function ViewPostPage() {
 
                     <div className="price-box">
                         <span className="price-label">Price</span>
-                        <span className="price-value">${Number(post.price).toFixed(2)}</span>
+                        <span className="price-value">${Number(price).toFixed(2)}</span>
                     </div>
                 </section>
 
@@ -157,21 +165,41 @@ function ViewPostPage() {
                     <div className="left-column">
                         <section className="image-gallery">
                             <div className="main-image-wrapper">
+                                {images.length > 1 && (
+                                    <button
+                                        type="button"
+                                        className="image-nav-btn left-btn"
+                                        onClick={handlePrevImage}
+                                    >
+                                        ‹
+                                    </button>
+                                )}
                                 <img
-                                    src={selectedImage || post.images[0]}
-                                    alt={post.title}
+                                    src={getImageUrl(mainImage)}
+                                    alt={title}
                                     className="main-image"
                                 />
+
+                                {images.length > 1 && (
+                                    <button
+                                        type="button"
+                                        className="image-nav-btn right-btn"
+                                        onClick={handleNextImage}
+                                    >
+                                        ›
+                                    </button>
+
+                                )}
                             </div>
 
-                            {images.length > 1 && (
+                            {images.length > 0 && (
                                 <div className="thumbnail-grid">
-                                    {images.slice(1, 5).map((img, index) => (
+                                    {images.slice(0, 5).map((img, index) => (
                                         <img
                                             key={index}
                                             src={img}
-                                            alt={`${post.title} ${index + 2}`}
-                                            className={`thumbnail ${selectedImage === img ? "active-thumbnail" : ""}`}
+                                            alt={`${title} ${index + 1}`}
+                                            className={`thumbnail ${mainImage === img ? "active-thumbnail" : ""}`}
                                             onClick={() => setSelectedImage(img)}
                                         />
                                     ))}
@@ -181,7 +209,7 @@ function ViewPostPage() {
 
                         <section className="description-section">
                             <h2>Description</h2>
-                            <p>{post.description}</p>
+                            <p>{description}</p>
                         </section>
                     </div>
 
@@ -189,10 +217,53 @@ function ViewPostPage() {
                         <div className="seller-card">
                             <h3>Seller Information</h3>
                             <p><strong>Name:</strong> {post.seller_name || "Unknown Seller"}</p>
-                            <p><strong>Email:</strong> {post.seller_email || "Not available"}</p>
-                            <button className="contact-btn">Contact Seller</button>
-                        </div>
+                            <p>
+                                <strong>Email:</strong>{" "}
+                                {currentUser ? (
+                                    post.seller_email || "Not available"
+                                ) : (
+                                    <span style={{ color: "gray" }}>Login to view seller email</span>
+                                )}
+                            </p>
 
+                            <button
+                                type="button"
+                                className="contact-btn"
+                                onClick={() => {
+                                    if (!currentUser) {
+                                        navigate("/login");
+                                    } else if (post.seller_email) {
+                                        window.location.href = `mailto:${post.seller_email}`;
+                                    }
+                                }}
+                            >
+                                Contact Seller
+                            </button>
+                            <button
+                            className="btn-primary"
+                            onClick={async () => {
+                            if (!currentUser) {
+                            navigate("/login");
+                            return;
+                            }
+                                
+                            const token = localStorage.getItem("token");
+                            const res = await fetch(`${BASE_URL}/api/conversations`, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                Authorization: `Bearer ${token}`,
+                            },
+                            body: JSON.stringify({ post_id: Number(postId) }),
+                            });
+                            if (res.ok) {
+                            navigate("/account"); // or wherever UserPage lives — adjust the route
+                            }
+                        }}
+                     >
+                      Message Seller
+                        </button>
+                        </div>                                
                         <div className="meetup-card">
                             <h3>Request a Meetup</h3>
 
@@ -200,38 +271,10 @@ function ViewPostPage() {
 
                                 {meetupSent && (
                                     <div className="meetup-success">
-                                        ✅ Meetup request sent! You can now send a message to the seller below.
+                                        Meetup request sent!
                                     </div>
                                 )}
 
-                                <div className="form-group">
-                                    <label>Meetup Location</label>
-                                    <select
-                                        required
-                                        value={meetupLocation}
-                                        onChange={(e) => setMeetupLocation(e.target.value)}
-                                        disabled={meetupSent}
-                                    >
-                                        <option value="">Select a location</option>
-                                        <option value="library">Campus Library</option>
-                                        <option value="student-center">Student Center</option>
-                                        <option value="bookstore">Campus Bookstore</option>
-                                        <option value="cafeteria">Cafeteria</option>
-                                    </select>
-                                </div>
-
-                                <div className="form-group">
-                                    <label>Preferred Date & Time</label>
-                                    <input
-                                        type="datetime-local"
-                                        required
-                                        value={meetupDateTime}
-                                        onChange={(e) => setMeetupDateTime(e.target.value)}
-                                        disabled={meetupSent}
-                                    />
-                                </div>
-
-                                {meetupSent && (
                                     <div className="form-group">
                                         <label>Message to Seller</label>
                                         <textarea
@@ -241,18 +284,12 @@ function ViewPostPage() {
                                             onChange={(e) => setMeetupMessage(e.target.value)}
                                         />
                                     </div>
-                                )}
+
 
                                 <div className="form-group">
                                     <button type="submit" className="meetup-btn">
-                                        {meetupSent ? "Send Message" : "Submit Meetup Request"}
+                                        Send Meetup Message
                                     </button>
-
-                                    {!meetupSent && (
-                                        <p className="meetup-note">
-                                            You can send a message after submitting a meetup request.
-                                        </p>
-                                    )}
                                 </div>
                             </form>
                         </div>

@@ -48,46 +48,58 @@ function CreatePost() {
         e.preventDefault();
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
+    e.preventDefault();
 
-        e.preventDefault();
+    const newErrors = {};
+    if (!title.trim()) newErrors.title = "Required field";
+    if (!description.trim()) newErrors.description = "Required field";
+    if (!price) newErrors.price = "Required field";
+    if (!categoryId) newErrors.categoryId = "Required field";
 
-        const newErrors = {};
+    if (Object.keys(newErrors).length > 0) {
+        setErrors(newErrors);
+        return;
+    }
 
-        if (!title.trim()) newErrors.title = "Required field";
-        if (!description.trim()) newErrors.description = "Required field";
-        if (!price) newErrors.price = "Required field";
-        if (!categoryId) newErrors.categoryId = "Required field";
+    setErrors({});
 
-        if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors);
-            return;
+    const token = localStorage.getItem("token");
+    if (!token) {
+        navigate("/login");
+        return;
+    }
+
+    try {
+        const BASE_URL = import.meta.env.VITE_API_URL;
+        const formData = new FormData();
+        formData.append("item_title", title);
+        formData.append("item_description", description);
+        formData.append("item_price", parseFloat(price));
+        formData.append("category_id", parseInt(categoryId));
+        formData.append("item_condition", condition);
+
+        if (photos.length > 0) {
+            formData.append("image", photos[0].file);
         }
 
-        setErrors({});
+        const res = await fetch(`${BASE_URL}/api/posts/`, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            body: formData
+        });
 
-        const postData = {
-            item_title: title,
-            item_description: description,
-            item_price: parseFloat(price),
-            category_id: parseInt(categoryId),
-            item_condition: condition,
-            photos: photos.map((photo) => photo.file),
-        };
-
-        console.log("Post submitted:", postData);
-
-        setMessage("Post submitted successfully!");
-
-        setTitle("");
-        setDescription("");
-        setPrice("");
-        setCategoryId("");
-        setCondition("Good");
-        setPhotos([]);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to create post");
 
         navigate("/Post-Submitted");
-    };
+
+    } catch (err) {
+        setErrors({ general: err.message });
+    }
+};
 
     const removePhoto = (indexToRemove) => {
         setPhotos((prevPhotos) => 

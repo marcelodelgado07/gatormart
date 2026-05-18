@@ -15,6 +15,7 @@ function Login() {
     });
 
     const [errors, setErrors] = useState({});
+    const [success, setSuccess] = useState("");
 
     // Update form fields as user types
     const handleChange = (e) => {
@@ -43,19 +44,36 @@ function Login() {
         return newErrors;
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         const newErrors = validate();
 
         if (Object.keys(newErrors).length > 0) {
             setErrors(newErrors);
-        } else {
-            setErrors({});
-            // TODO: connect to backend API
-            console.log("Login submitted:", {
-                ...formData,
-                sfsu_email: formData.sfsu_email.trim(),
-            })
+            return;
+        }
+
+        setErrors({});
+
+        const BASE_URL = import.meta.env.VITE_API_URL;
+        try {
+            const res = await fetch(`${BASE_URL}/api/auth/login`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    sfsu_email: formData.sfsu_email.trim(),
+                    password: formData.password
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || "Login failed");
+
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("user", JSON.stringify(data.user));
+            setSuccess("Login successful!");
+            setTimeout(() => { window.location.href = "/"; }, 1500);
+        } catch (err) {
+            setErrors({ general: err.message });
         }
     };
 
@@ -88,6 +106,9 @@ function Login() {
                         />
                         {errors.password && <p className="error">{errors.password}</p>}
                     </div>
+
+                    {errors.general && <p className="error">{errors.general}</p>}
+                    {success && <p style={{color: "green", fontSize: "14px", marginTop: "8px"}}>Login successful!</p>}
 
                     <button type="submit">Login</button>
 

@@ -7,28 +7,28 @@
  * Author: Andres Pineda
  * Co-owner: Bart Beltran (Profile section)
  * Navbar: Kyler
+ * Co-Author: Guiran 
  */
 import { useState } from "react";
 import Navbar from "../components/Navbar";
 import ManagePosts from "../components/ManagePosts";
 import ProfileSection from "../components/ProfileSection";
 import MessagesSection from "../components/MessagesSection";
-import MeetupRequests from "../components/MeetupRequests";
 import "../styles/UserPage.css";
 
 function UserPage() {
   const [activeTab, setActiveTab] = useState("posts");
 
+  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
   const user = {
-    initials: "--",
-    displayName: "Signed-in user",
-    username: "@username",
+      initials: storedUser.display_name?.charAt(0).toUpperCase() || "?",
+      displayName: storedUser.display_name || "Unknown User",
+      username: storedUser.sfsu_email || "@unknown",
   };
 
   const renderTab = () => {
     if (activeTab === "posts") return <ManagePosts />;
     if (activeTab === "messages") return <MessagesSection />;
-    if (activeTab === "meetups") return <MeetupRequests />;
     if (activeTab === "profile") return <ProfileSection />;
     return null;
   };
@@ -58,12 +58,7 @@ function UserPage() {
           >
             Messages
           </button>
-          <button
-            className={`account-nav-btn ${activeTab === "meetups" ? "active" : ""}`}
-            onClick={() => setActiveTab("meetups")}
-          >
-            Meetup Requests
-          </button>
+      
           <button
             className={`account-nav-btn ${activeTab === "profile" ? "active" : ""}`}
             onClick={() => setActiveTab("profile")}
