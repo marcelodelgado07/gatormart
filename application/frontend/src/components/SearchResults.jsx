@@ -42,6 +42,7 @@
 // so users can click a search result card to view full post details.
 
 import { useNavigate } from "react-router-dom";
+import "../styles/SearchResults.css";
 
 const SearchResults = ({ results = [], count = 0 }) => {
     const navigate = useNavigate();
