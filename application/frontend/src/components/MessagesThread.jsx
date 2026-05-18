@@ -7,34 +7,39 @@
  */
 import { useEffect, useState, useRef } from "react";
 
+const MOCK_MESSAGES = {
+  1: [
+    { message_id: 1, is_mine: false, body: "Hey, is the MacBook still available?" },
+    { message_id: 2, is_mine: true,  body: "Yes it is! Great condition, barely used." },
+    { message_id: 3, is_mine: false, body: "Awesome. Would you take $750?" },
+    { message_id: 4, is_mine: true,  body: "I could do $780 — it comes with the charger too." },
+    { message_id: 5, is_mine: false, body: "Deal. When can we meet?" },
+  ],
+  2: [
+    { message_id: 6, is_mine: false, body: "Hi! Is the Calculus book still for sale?" },
+    { message_id: 7, is_mine: true,  body: "Yes, $15 firm." },
+    { message_id: 8, is_mine: false, body: "Can we meet at the library tomorrow at 3?" },
+  ],
+  3: [
+    { message_id: 9,  is_mine: false, body: "Hi, I saw your IKEA Desk listing." },
+    { message_id: 10, is_mine: true,  body: "Yes, still available! It's in great shape." },
+    { message_id: 11, is_mine: false, body: "What's the lowest you'd go?" },
+  ],
+  4: [
+    { message_id: 12, is_mine: false, body: "Does the Sony headphones come with the original case?" },
+    { message_id: 13, is_mine: true,  body: "Yes, full original packaging!" },
+  ],
+};
+
 function MessageThread({ conversation, onMessageSent }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
-  const [meetupOpen, setMeetupOpen] = useState(false);
-  const [meetupTime, setMeetupTime] = useState("");
-  const [meetupLocationId, setMeetupLocationId] = useState("");
-  const [meetupSent, setMeetupSent] = useState(false);
   const endRef = useRef(null);
 
-  const BASE_URL = import.meta.env.VITE_API_URL;
-  const token = localStorage.getItem("token");
-  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
-  const currentUserId = storedUser.user_id;
-
-  // Load messages whenever the selected conversation changes
+  // Load mock messages whenever the selected conversation changes
   useEffect(() => {
     if (!conversation) return;
-    const load = async () => {
-      const res = await fetch(
-        `${BASE_URL}/api/conversations/${conversation.conversation_id}/messages`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      const data = await res.json();
-      setMessages(data.results || []);
-    };
-    load();
-    setMeetupSent(false);
-    setMeetupOpen(false);
+    setMessages(MOCK_MESSAGES[conversation.conversation_id] || []);
   }, [conversation?.conversation_id]);
 
   // Auto-scroll to bottom on new message
@@ -42,81 +47,17 @@ function MessageThread({ conversation, onMessageSent }) {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const sendMessage = async (e) => {
+  const sendMessage = (e) => {
     e.preventDefault();
     if (!draft.trim()) return;
-    const res = await fetch(
-      `${BASE_URL}/api/conversations/${conversation.conversation_id}/messages`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ body: draft.trim() }),
-      }
-    );
-    if (res.ok) {
-      // optimistic refetch
-      const reload = await fetch(
-        `${BASE_URL}/api/conversations/${conversation.conversation_id}/messages`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      const data = await reload.json();
-      setMessages(data.results || []);
-      setDraft("");
-      onMessageSent?.();
-    }
-  };
-
-  const sendMeetupRequest = async (e) => {
-    e.preventDefault();
-    const res = await fetch(`${BASE_URL}/api/meetup_requests/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        post_id: conversation.post_id,
-        meetup_location_id: meetupLocationId ? Number(meetupLocationId) : null,
-        requested_time: meetupTime || null,
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      alert(data.detail || "Could not send meetup request");
-      return;
-    }
-    // Also drop a system-style message into the chat so both parties see it
-    await fetch(
-      `${BASE_URL}/api/conversations/${conversation.conversation_id}/messages`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          body: `📍 Meetup requested${meetupTime ? ` for ${meetupTime}` : ""}.`,
-        }),
-      }
-    );
-    setMeetupSent(true);
-    setMeetupOpen(false);
-    setMeetupTime("");
-    setMeetupLocationId("");
-    // refresh
-    const reload = await fetch(
-      `${BASE_URL}/api/conversations/${conversation.conversation_id}/messages`,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-    const reloaded = await reload.json();
-    setMessages(reloaded.results || []);
+    setMessages((prev) => [
+      ...prev,
+      { message_id: Date.now(), is_mine: true, body: draft.trim() },
+    ]);
+    setDraft("");
     onMessageSent?.();
   };
 
-  const isBuyer = conversation.role === "buyer";
 
   return (
     <div className="message-thread">
@@ -125,43 +66,7 @@ function MessageThread({ conversation, onMessageSent }) {
           <div className="thread-title">{conversation.item_title}</div>
           <div className="thread-subtitle">with {conversation.other_user_name}</div>
         </div>
-        {isBuyer && (
-          <button
-            className="btn-small btn-meetup"
-            onClick={() => setMeetupOpen((v) => !v)}
-          >
-            Request Meetup
-          </button>
-        )}
       </div>
-
-      {/* Inline meetup form */}
-      {meetupOpen && (
-        <form className="meetup-inline-form" onSubmit={sendMeetupRequest}>
-          <label>
-            Time
-            <input
-              type="datetime-local"
-              value={meetupTime}
-              onChange={(e) => setMeetupTime(e.target.value)}
-            />
-          </label>
-          <label>
-            Location ID (optional)
-            <input
-              type="number"
-              placeholder="e.g. 1"
-              value={meetupLocationId}
-              onChange={(e) => setMeetupLocationId(e.target.value)}
-            />
-          </label>
-          <button type="submit" className="btn-primary">Send Request</button>
-        </form>
-      )}
-
-      {meetupSent && (
-        <div className="meetup-confirmation">Meetup request sent ✓</div>
-      )}
 
       {/* Messages */}
       <div className="thread-messages">
@@ -171,9 +76,7 @@ function MessageThread({ conversation, onMessageSent }) {
           messages.map((m) => (
             <div
               key={m.message_id}
-              className={`thread-message ${
-                m.sender_user_id === currentUserId ? "mine" : "theirs"
-              }`}
+              className={`thread-message ${m.is_mine ? "mine" : "theirs"}`}
             >
               <div className="bubble">{m.body}</div>
             </div>

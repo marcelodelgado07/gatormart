@@ -6,7 +6,42 @@
  * Author: Andres Pineda (UI), Marcelo Delgado (data wiring), Joe Bowen (meetup integration)
  */
 import { useEffect, useState } from "react";
-import MessageThread from "./MessageThread";
+import MessageThread from "./MessagesThread";
+
+const MOCK_CONVERSATIONS = [
+  {
+    conversation_id: 1,
+    role: "buyer",
+    other_user_name: "Jamie K.",
+    item_title: "MacBook Pro 2021",
+    last_message: "I could do $780 — it comes with the charger too.",
+    post_id: 1,
+  },
+  {
+    conversation_id: 2,
+    role: "buyer",
+    other_user_name: "Marcus T.",
+    item_title: "Calculus Textbook",
+    last_message: "Can we meet at the library tomorrow at 3?",
+    post_id: 2,
+  },
+  {
+    conversation_id: 3,
+    role: "seller",
+    other_user_name: "Alex R.",
+    item_title: "IKEA Desk",
+    last_message: "What's the lowest you'd go?",
+    post_id: 3,
+  },
+  {
+    conversation_id: 4,
+    role: "seller",
+    other_user_name: "Sam W.",
+    item_title: "Sony Headphones",
+    last_message: "Does it come with the original case?",
+    post_id: 4,
+  },
+];
 
 function MessagesSection() {
   const [conversations, setConversations] = useState([]);
@@ -14,25 +49,9 @@ function MessagesSection() {
   const [selectedConvoId, setSelectedConvoId] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const BASE_URL = import.meta.env.VITE_API_URL;
-  const token = localStorage.getItem("token");
-
-  // Initial load
   useEffect(() => {
-    const load = async () => {
-      try {
-        const res = await fetch(`${BASE_URL}/api/conversations`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        setConversations(data.results || []);
-      } catch (err) {
-        console.error("Failed to load conversations:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
+    setConversations(MOCK_CONVERSATIONS);
+    setLoading(false);
   }, []);
 
   const filtered = conversations.filter((c) => c.role === activeRole);
@@ -103,14 +122,7 @@ function MessagesSection() {
           {selectedConvo ? (
             <MessageThread
               conversation={selectedConvo}
-              onMessageSent={() => {
-                // refresh list so last_message updates
-                fetch(`${BASE_URL}/api/conversations`, {
-                  headers: { Authorization: `Bearer ${token}` },
-                })
-                  .then((r) => r.json())
-                  .then((d) => setConversations(d.results || []));
-              }}
+              onMessageSent={() => {}}
             />
           ) : (
             <div className="empty-state">Select a conversation to view messages.</div>

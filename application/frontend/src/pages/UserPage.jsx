@@ -14,7 +14,6 @@ import Navbar from "../components/Navbar";
 import ManagePosts from "../components/ManagePosts";
 import ProfileSection from "../components/ProfileSection";
 import MessagesSection from "../components/MessagesSection";
-import MeetupRequests from "../components/MeetupRequests";
 import "../styles/UserPage.css";
 
 function UserPage() {
@@ -30,8 +29,7 @@ function UserPage() {
   const renderTab = () => {
     if (activeTab === "posts") return <ManagePosts />;
     if (activeTab === "messages") return <MessagesSection />;
-    if (activeTab === "meetups") return <MeetupRequests />;
-    if (activeTab === "profile") return <ProfileSection />;
+if (activeTab === "profile") return <ProfileSection />;
     return null;
   };
 
@@ -60,13 +58,7 @@ function UserPage() {
           >
             Messages
           </button>
-          <button
-            className={`account-nav-btn ${activeTab === "meetups" ? "active" : ""}`}
-            onClick={() => setActiveTab("meetups")}
-          >
-            Meetup Requests
-          </button>
-          <button
+<button
             className={`account-nav-btn ${activeTab === "profile" ? "active" : ""}`}
             onClick={() => setActiveTab("profile")}
           >
