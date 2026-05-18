@@ -79,9 +79,9 @@ function CreatePost() {
         formData.append("category_id", parseInt(categoryId));
         formData.append("item_condition", condition);
 
-        if (photos.length > 0) {
-            formData.append("image", photos[0].file);
-        }
+        photos.forEach((photo, index) => {
+            formData.append(`image${index + 1}`, photo.file);
+        });
 
         const res = await fetch(`${BASE_URL}/api/posts/`, {
             method: "POST",
@@ -243,7 +243,7 @@ function CreatePost() {
                                 <div className="photo-url-list">
                                     {photos.map((photo, index) => (
                                         <p key={index}>
-                                            Photo {index + 1}: {photo.preview}
+                                            Photo {index + 1}: {photo.file.name}
                                         </p>
                                     ))}
                                 </div>
