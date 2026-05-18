@@ -239,8 +239,31 @@ function ViewPostPage() {
                             >
                                 Contact Seller
                             </button>
-                        </div>
-
+                            <button
+                            className="btn-primary"
+                            onClick={async () => {
+                            if (!currentUser) {
+                            navigate("/login");
+                            return;
+                            }
+                                
+                            const token = localStorage.getItem("token");
+                            const res = await fetch(`${BASE_URL}/api/conversations`, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                Authorization: `Bearer ${token}`,
+                            },
+                            body: JSON.stringify({ post_id: Number(postId) }),
+                            });
+                            if (res.ok) {
+                            navigate("/account"); // or wherever UserPage lives — adjust the route
+                            }
+                        }}
+                     >
+                      Message Seller
+                        </button>
+                        </div>                                
                         <div className="meetup-card">
                             <h3>Request a Meetup</h3>
 
