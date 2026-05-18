@@ -1,45 +1,39 @@
 /**
- * MessageThread.jsx
- * Renders an open conversation: messages, send box, and the
- * "Request Meetup" button (only visible when the user is the buyer).
+ * MessagesThread.jsx
+ * Renders an open conversation: messages, send box.
  *
- * Author: Joe Bowen / Andres / Marcelo
+ * Author: Joe Bowen / Andres / Marcelo / Binrong Zhu (real API wiring)
  */
 import { useEffect, useState, useRef } from "react";
 
-const MOCK_MESSAGES = {
-  1: [
-    { message_id: 1, is_mine: false, body: "Hey, is the MacBook still available?" },
-    { message_id: 2, is_mine: true,  body: "Yes it is! Great condition, barely used." },
-    { message_id: 3, is_mine: false, body: "Awesome. Would you take $750?" },
-    { message_id: 4, is_mine: true,  body: "I could do $780 — it comes with the charger too." },
-    { message_id: 5, is_mine: false, body: "Deal. When can we meet?" },
-  ],
-  2: [
-    { message_id: 6, is_mine: false, body: "Hi! Is the Calculus book still for sale?" },
-    { message_id: 7, is_mine: true,  body: "Yes, $15 firm." },
-    { message_id: 8, is_mine: false, body: "Can we meet at the library tomorrow at 3?" },
-  ],
-  3: [
-    { message_id: 9,  is_mine: false, body: "Hi, I saw your IKEA Desk listing." },
-    { message_id: 10, is_mine: true,  body: "Yes, still available! It's in great shape." },
-    { message_id: 11, is_mine: false, body: "What's the lowest you'd go?" },
-  ],
-  4: [
-    { message_id: 12, is_mine: false, body: "Does the Sony headphones come with the original case?" },
-    { message_id: 13, is_mine: true,  body: "Yes, full original packaging!" },
-  ],
-};
+const BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 function MessageThread({ conversation, onMessageSent }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
+  const [meetupOpen, setMeetupOpen] = useState(false);
+  const [meetupTime, setMeetupTime] = useState("");
+  const [meetupLocationId, setMeetupLocationId] = useState("");
+  const [meetupSent, setMeetupSent] = useState(false);
+  const [meetupError, setMeetupError] = useState("");
+  const [locations, setLocations] = useState([]);
+  const token = localStorage.getItem("token");
+  const [loading, setLoading] = useState(true);
   const endRef = useRef(null);
+  const currentUser = JSON.parse(localStorage.getItem("user") || "null");
 
-  // Load mock messages whenever the selected conversation changes
+  // Fetch real messages when conversation changes
   useEffect(() => {
     if (!conversation) return;
-    setMessages(MOCK_MESSAGES[conversation.conversation_id] || []);
+    const token = localStorage.getItem("token");
+    setLoading(true);
+    fetch(`${BASE_URL}/api/conversations/${conversation.conversation_id}/messages`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => r.json())
+      .then((data) => setMessages(data.results || []))
+      .catch(() => setMessages([]))
+      .finally(() => setLoading(false));
   }, [conversation?.conversation_id]);
 
   // Auto-scroll to bottom on new message
@@ -47,17 +41,74 @@ function MessageThread({ conversation, onMessageSent }) {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const sendMessage = (e) => {
+  // Fetch meetup locations
+  useEffect(() => {
+    fetch(`${BASE_URL}/api/meetup_requests/locations`)
+      .then(r => r.json())
+      .then(data => setLocations(data.results || []))
+      .catch(() => {});
+  }, []);
+
+  const sendMessage = async (e) => {
     e.preventDefault();
     if (!draft.trim()) return;
-    setMessages((prev) => [
-      ...prev,
-      { message_id: Date.now(), is_mine: true, body: draft.trim() },
-    ]);
-    setDraft("");
-    onMessageSent?.();
+    const token = localStorage.getItem("token");
+    try {
+      const res = await fetch(
+        `${BASE_URL}/api/conversations/${conversation.conversation_id}/messages`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ body: draft.trim() }),
+        }
+      );
+      if (!res.ok) throw new Error("Failed to send");
+      // Append optimistically
+      setMessages((prev) => [
+        ...prev,
+        {
+          message_id: Date.now(),
+          sender_user_id: currentUser?.user_id,
+          body: draft.trim(),
+          created_at: new Date().toISOString(),
+        },
+      ]);
+      setDraft("");
+      onMessageSent?.();
+    } catch (err) {
+      alert("Could not send message. Please try again.");
+    }
   };
 
+  const sendMeetupRequest = async (e) => {
+    e.preventDefault();
+    setMeetupError("");
+    try {
+      const res = await fetch(`${BASE_URL}/api/meetup_requests/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          post_id: conversation.post_id,
+          meetup_location_id: meetupLocationId ? Number(meetupLocationId) : null,
+          requested_time: meetupTime || null,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { setMeetupError(data.detail || "Failed"); return; }
+      setMeetupSent(true);
+      setMeetupOpen(false);
+    } catch {
+      setMeetupError("Network error — please try again");
+    }
+  };
+
+  const isBuyer = conversation.role === "buyer";
 
   return (
     <div className="message-thread">
@@ -66,26 +117,55 @@ function MessageThread({ conversation, onMessageSent }) {
           <div className="thread-title">{conversation.item_title}</div>
           <div className="thread-subtitle">with {conversation.other_user_name}</div>
         </div>
+        {isBuyer && (
+          <button className="btn-small btn-meetup" onClick={() => setMeetupOpen(v => !v)}>
+            {meetupOpen ? "Cancel" : "Request Meetup"}
+          </button>
+        )}
       </div>
 
-      {/* Messages */}
+      {meetupOpen && (
+        <form className="meetup-inline-form" onSubmit={sendMeetupRequest}>
+          <label>Proposed Time
+            <input type="datetime-local" value={meetupTime} onChange={e => setMeetupTime(e.target.value)} required />
+          </label>
+          <label>Location
+            <select value={meetupLocationId} onChange={e => setMeetupLocationId(e.target.value)} required>
+              <option value="">Select a location…</option>
+              {locations.map(loc => (
+                <option key={loc.meetup_location_id} value={loc.meetup_location_id}>{loc.location_name}</option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className="btn-primary">Send Request</button>
+          {meetupError && <div className="meetup-error">{meetupError}</div>}
+        </form>
+      )}
+      {meetupSent && !meetupOpen && (
+        <div className="meetup-confirmation">Meetup request sent ✓</div>
+      )}
+
       <div className="thread-messages">
-        {messages.length === 0 ? (
+        {loading ? (
+          <div className="empty-state">Loading messages…</div>
+        ) : messages.length === 0 ? (
           <div className="empty-state">No messages yet — say hi 👋</div>
         ) : (
-          messages.map((m) => (
-            <div
-              key={m.message_id}
-              className={`thread-message ${m.is_mine ? "mine" : "theirs"}`}
-            >
-              <div className="bubble">{m.body}</div>
-            </div>
-          ))
+          messages.map((m) => {
+            const isMine = m.sender_user_id === currentUser?.user_id;
+            return (
+              <div
+                key={m.message_id}
+                className={`thread-message ${isMine ? "mine" : "theirs"}`}
+              >
+                <div className="bubble">{m.body}</div>
+              </div>
+            );
+          })
         )}
         <div ref={endRef} />
       </div>
 
-      {/* Composer */}
       <form className="thread-composer" onSubmit={sendMessage}>
         <input
           type="text"

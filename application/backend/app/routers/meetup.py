@@ -157,6 +157,25 @@ def get_sent_requests(authorization: str = Header(None)):
         conn.close()
 
 # =============================================================
+# GET /api/meetup_requests/locations - List Campus Locations
+# Public endpoint - no auth required
+# =============================================================
+@router.get("/locations")
+def list_meetup_locations():
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """SELECT meetup_location_id, location_name, location_description, campus_area
+                   FROM meetup_locations
+                   ORDER BY location_name"""
+            )
+            results = cursor.fetchall()
+        return {"results": results}
+    finally:
+        conn.close()
+
+# =============================================================
 # PATCH /api/meetup_requests/{request_id} - Seller Accepts or Rejects
 # Requires authentication (Bearer token)
 # Only the seller of the related post can update the status

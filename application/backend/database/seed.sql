@@ -24,3 +24,10 @@ VALUES
 (3, 'IKEA Desk', 'White desk, 120cm wide, easy to assemble', 60.00, 'Good', 'active', 'https://images.unsplash.com/photo-1565791380713-1756b9a05343?q=80&w=1760&auto=format&fit=crop'),
 (3, 'Office Chair', 'Adjustable height, comfortable for long study sessions', 45.00, 'Fair', 'active', 'https://images.unsplash.com/photo-1688578735352-9a6f2ac3b70a?q=80&w=1287&auto=format&fit=crop'),
 (3, 'Bookshelf', 'Wooden bookshelf, 5 shelves, great condition', 35.00, 'Good', 'active', 'https://images.unsplash.com/photo-1543248939-4296e1fea89b?q=80&w=2348&auto=format&fit=crop');
+
+-- Insert SFSU meetup locations
+INSERT INTO meetup_locations (location_name, location_description, campus_area) VALUES
+('Cesar Chavez Student Center', 'Main student union building', 'Student Life'),
+('Mashouf Wellness Center', 'Recreation and wellness facility', 'Recreation'),
+('J. Paul Leonard Library', 'Main campus library', 'Academic'),
+('Science & Engineering Innovation Center (SEC)', 'Engineering and science building', 'Academic');

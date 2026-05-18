@@ -34,32 +34,20 @@ function ViewPostPage() {
         }
 
         try {
-            const BASE_URL = import.meta.env.VITE_API_URL;
             const token = localStorage.getItem("token");
-
-            const res = await fetch(`${BASE_URL}/api/meetup_requests`, {
+            const res = await fetch(`${BASE_URL}/api/conversations`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({
-                    post_id: postId,
-                    message: meetupMessage,
-                }),
+                body: JSON.stringify({ post_id: Number(postId) }),
             });
-
-            const data = await res.json().catch(() => ({}));
-
-            if (!res.ok) {
-                throw new Error(data.detail || "Failed to send meetup request");
-            }
-
-            setMeetupSent(true);
-            setMeetupMessage("");
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || "Failed");
+            navigate("/user", { state: { openConversationId: data.conversation_id } });
         } catch (err) {
-            console.error("Error sending meetup request:", err);
-            alert(err.message || "Could not send meetup request.");
+            alert(err.message || "Could not start conversation.");
         }
     };
 
@@ -226,19 +214,6 @@ function ViewPostPage() {
                                 )}
                             </p>
 
-                            <button
-                                type="button"
-                                className="contact-btn"
-                                onClick={() => {
-                                    if (!currentUser) {
-                                        navigate("/login");
-                                    } else if (post.seller_email) {
-                                        window.location.href = `mailto:${post.seller_email}`;
-                                    }
-                                }}
-                            >
-                                Contact Seller
-                            </button>
                         </div>
 
                         <div className="meetup-card">
@@ -251,17 +226,6 @@ function ViewPostPage() {
                                         Meetup request sent!
                                     </div>
                                 )}
-
-                                    <div className="form-group">
-                                        <label>Message to Seller</label>
-                                        <textarea
-                                            rows="5"
-                                            placeholder="Add Message..."
-                                            value={meetupMessage}
-                                            onChange={(e) => setMeetupMessage(e.target.value)}
-                                        />
-                                    </div>
-
 
                                 <div className="form-group">
                                     <button type="submit" className="meetup-btn">
