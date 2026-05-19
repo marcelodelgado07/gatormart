@@ -34,6 +34,26 @@ function App () {
         <BrowserRouter>
             <Navbar />
             <main className="app-content">
+                <button
+                    onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                    style={{
+                        position: "fixed",
+                        bottom: "24px",
+                        right: "24px",
+                        zIndex: 999,
+                        background: "#6b46c1",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "50%",
+                        width: "44px",
+                        height: "44px",
+                        fontSize: "20px",
+                        cursor: "pointer",
+                    }}
+                >
+                    ⬆
+                </button>
+
                 <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/about/:slug" element={<About />} />
