@@ -1,11 +1,18 @@
+// REVIEW: Add a header comment describing the component's purpose and functionality.
+
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "../styles/ViewPostPage.css";
 
 function ViewPostPage() {
+    // REVIEW: postId is used as a string (line 47) in one fetch and as Number(postId) (line 257)
+    // in another. Pick one consistent approach — use Number(postId) everywhere to be explicit.
     const { postId } = useParams();
     const navigate = useNavigate();
     const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    // REVIEW: BASE_URL is declared 3 times (lines 9, 37, 67) with inconsistent handling —
+    // only line 9 strips the trailing slash. The inner declarations shadow the outer one.
+    // Declare BASE_URL once at component scope and remove the duplicate declarations.
     const BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
     /**
      * fixing imge demo issue
@@ -81,6 +88,7 @@ function ViewPostPage() {
 
             setPost(data);
 
+            // REVIEW: firstImage is computed but never used. This is dead code — remove it.
             const firstImage =
             data.images?.[0] ||
             (data.image_url ? data.image_url.split(",")[0].trim() : "/placeholder-image.png");
@@ -118,6 +126,8 @@ function ViewPostPage() {
     : [];
     
     const mainImage = selectedImage || images[0] || "/placeholder-image.png";
+    // REVIEW: post.title, post.description, post.price are always undefined — the backend
+    // uses item_title, item_description, item_price. Remove the dead first fallbacks.
     const title = post.title || post.item_title || "Untitled Post";
     const description = post.description || post.item_description || "No description available.";
     const price = post.price ?? post.item_price ?? 0;
@@ -257,6 +267,7 @@ function ViewPostPage() {
                             body: JSON.stringify({ post_id: Number(postId) }),
                             });
                             if (res.ok) {
+                            // REVIEW: Leftover development note — remove before merging.
                             navigate("/account"); // or wherever UserPage lives — adjust the route
                             }
                         }}

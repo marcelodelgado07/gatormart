@@ -135,14 +135,20 @@ def create_post(
     finally:
         conn.close()
 
+# REVIEW: Section comment is incomplete ("# G"). Should describe the endpoint
+# like the others: method, path, purpose, params, and return value.
 # =============================================================
 # G
 # =============================================================
 @router.get("/search")
+# REVIEW: No pagination. A popular keyword could return hundreds of rows in a single
+# response. Add LIMIT/OFFSET params (e.g., page, page_size) to cap results.
 def search_posts(category_id: Optional[int] = None, keyword: Optional[str] = None, seller_user_id: Optional[int] = None):
     conn = get_connection()
     try:
         with conn.cursor() as cursor:
+            # REVIEW: SELECT p.* returns all columns including any future ones. Explicitly list
+            # only the fields the frontend needs to avoid unintended data exposure.
             query = """
                 SELECT p.*, c.category_name,
                        u.display_name AS seller_name,
@@ -154,6 +160,10 @@ def search_posts(category_id: Optional[int] = None, keyword: Optional[str] = Non
             """
             params = []
 
+            # REVIEW: Skipping the active-status filter when seller_user_id is provided exposes
+            # archived/sold posts publicly. Is this intentional? If not, always apply the status filter
+            # and use a separate authenticated endpoint for sellers to view their own inactive posts.
+            # END OF REVIEW.
             # Only show active posts for public search
             if not seller_user_id:
                 query += " AND p.post_status = 'active'"
@@ -162,6 +172,8 @@ def search_posts(category_id: Optional[int] = None, keyword: Optional[str] = Non
                 query += " AND p.category_id = %s"
                 params.append(category_id)
 
+            # REVIEW: No server-side length check on keyword. The frontend maxLength={40}
+            # is bypassed by direct API calls. Add validation here (e.g., raise 400 if len > 40).
             if keyword:
                 query += """
                     AND (
