@@ -16,6 +16,7 @@ import os
 from PIL import Image
 import io
 from app.config.db import get_connection
+from typing import Optional, List
 
 
 router = APIRouter(prefix="/api/posts", tags=["posts"])
@@ -107,16 +108,32 @@ def create_post(
     item_price: float = Form(...),
     category_id: int = Form(...),
     item_condition: str = Form("Good"),
-    image: Optional[UploadFile] = File(None),
+    #images: List[UploadFile] = File([]),
+    image1: Optional[UploadFile] = File(None),
+    image2: Optional[UploadFile] = File(None),
+    image3: Optional[UploadFile] = File(None),
+    image4: Optional[UploadFile] = File(None),
     authorization: str = Header(None)
 ):
+    user = get_current_user(authorization)
+
+    # DEBUG
+    #print(f"DEBUG images received: {images}")
+    #for img in images:
+     #   print(f"DEBUG filename: {img.filename}")
+
+
     # Verify token and get current user
     user = get_current_user(authorization)
 
     # Handle image upload if provided
     image_url = None
-    if image and image.filename:
-        image_url = save_image(image)
+    urls = []
+    for img in [image1, image2, image3, image4]:
+        if img and img.filename:
+            urls.append(save_image(img))
+    if urls:
+        image_url = ",".join(urls)
 
     conn = get_connection()
     try:
@@ -125,7 +142,7 @@ def create_post(
                 """INSERT INTO posts 
                    (category_id, seller_user_id, item_title, item_description,
                     item_price, item_condition, post_status, image_url)
-                   VALUES (%s, %s, %s, %s, %s, %s, 'active', %s)""",
+                   VALUES (%s, %s, %s, %s, %s, %s, 'pending', %s)""",
                 (category_id, user["user_id"], item_title,
                  item_description, item_price, item_condition, image_url)
             )
@@ -261,3 +278,7 @@ def update_post_status(
         return {"success": True, "post_id": post_id, "post_status": new_status}
     finally:
         conn.close()
+    
+
+    user = get_current_user(authorization)
+

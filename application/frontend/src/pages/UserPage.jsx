@@ -9,7 +9,8 @@
  * Navbar: Kyler
  * Co-Author: Guiran 
  */
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import ManagePosts from "../components/ManagePosts";
 import ProfileSection from "../components/ProfileSection";
@@ -18,6 +19,15 @@ import "../styles/UserPage.css";
 
 function UserPage() {
   const [activeTab, setActiveTab] = useState("posts");
+  const [openConversationId, setOpenConversationId] = useState(null);
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.state?.openConversationId) {
+      setActiveTab("messages");
+      setOpenConversationId(location.state.openConversationId);
+    }
+  }, []);
 
   const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
   const user = {
@@ -28,8 +38,8 @@ function UserPage() {
 
   const renderTab = () => {
     if (activeTab === "posts") return <ManagePosts />;
-    if (activeTab === "messages") return <MessagesSection />;
-    if (activeTab === "profile") return <ProfileSection />;
+    if (activeTab === "messages") return <MessagesSection openConversationId={openConversationId} />;
+if (activeTab === "profile") return <ProfileSection />;
     return null;
   };
 
@@ -58,8 +68,7 @@ function UserPage() {
           >
             Messages
           </button>
-      
-          <button
+<button
             className={`account-nav-btn ${activeTab === "profile" ? "active" : ""}`}
             onClick={() => setActiveTab("profile")}
           >

@@ -2,7 +2,7 @@
 # app/routers/messages.py
 # GatorMart - Messaging Router
 # Handles buyer-seller conversations and individual messages
-# Author: <whoever takes it>
+# Author: Guiran Liu / Binrong Zhu
 # Team 3 - CSC648/848 Spring 2026
 # =============================================================
 
@@ -120,11 +120,14 @@ def list_conversations(authorization: str = Header(None)):
                       ELSE buyer.display_name
                     END AS other_user_name,
                     (SELECT body FROM messages m
-                       WHERE m.conversation_id = c.conversation_id
-                       ORDER BY m.created_at DESC LIMIT 1) AS last_message,
+                    WHERE m.conversation_id = c.conversation_id
+                    ORDER BY m.created_at DESC LIMIT 1) AS last_message,
                     (SELECT created_at FROM messages m
-                       WHERE m.conversation_id = c.conversation_id
-                       ORDER BY m.created_at DESC LIMIT 1) AS last_message_at
+                    WHERE m.conversation_id = c.conversation_id
+                    ORDER BY m.created_at DESC LIMIT 1) AS last_message_at,
+                    (SELECT sender_user_id FROM messages m
+                    WHERE m.conversation_id = c.conversation_id
+                    ORDER BY m.created_at DESC LIMIT 1) AS last_sender_id
                 FROM conversations c
                 JOIN posts p   ON c.post_id = p.post_id
                 JOIN users buyer  ON c.buyer_user_id  = buyer.user_id

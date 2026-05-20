@@ -55,7 +55,7 @@ function Login() {
 
         setErrors({});
 
-        const BASE_URL = import.meta.env.VITE_API_URL;
+        const BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
         try {
             const res = await fetch(`${BASE_URL}/api/auth/login`, {
                 method: "POST",
