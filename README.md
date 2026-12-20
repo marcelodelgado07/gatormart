@@ -1,26 +1,48 @@
-# csc648 Repository
+# GatorMart – SFSU Campus Marketplace
 
-## Please when ready add your teams application URL or IP to the repository description. This will help with grading. Teams are expected to keep this value up to date.
+GatorMart is a buy-and-sell marketplace for San Francisco State University students.
+Only verified `@sfsu.edu` accounts can register, and buyers and sellers arrange
+hand-offs at on-campus meetup spots.
 
-## Please do the following steps before completing Milestone 0.
-1. Change the name of the repository. All that needs to change is the NN to your respective team number. Team numbers whose value is less than 10, please pad with a 0. Ex team 1 is Team01 team 11 is Team11. Please make sure to also remove the username from the repository as well. Teams with incorrectly name repository will have points deducted from their milestone 0 grades.
-      - Please follow the naming convention assigned by your instructor.
+Built by a 7-person team for CSC 648/848 (Software Engineering) at SFSU, Spring 2026.
 
-1. PLEASE REMOVE THE USERNAME FROM THE REPOSITORY NAME!!!
+## Features
+- Registration and login restricted to SFSU email addresses (bcrypt password hashing, JWT sessions)
+- Create, edit and manage listings with image uploads
+- Search listings by keyword and category
+- Buyer–seller messaging
+- Meetup requests at SFSU campus locations
 
-2. Add ALL members of your team to this repository. For it to count, they must ACCEPT the invite.
+## Tech stack
+- **Frontend:** React + Vite
+- **Backend:** Python, FastAPI
+- **Database:** MySQL
+- **Deployment (during the course):** AWS EC2, NGINX reverse proxy
 
-3. Fill out the table below
+## Running locally
+Backend (see [application/backend/README.md](application/backend/README.md)):
+```bash
+cd application/backend
+cp .env.example .env      # then fill in your DB credentials and a JWT secret
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
 
+Frontend:
+```bash
+cd application/frontend
+npm install
+npm run dev
+```
 
-| Student Name | School Email | GitHub Username |
-|    :---:        |     :---:              |     :---:        |
-| Joe Bowen       | wbowen@sfu.edu         | josephb333       |
-| Guiran Liu      | gliu@sfsu.edu          | ​​GuiG2023         |
-| Bart Beltran    | bbeltran4@sfsu.edu     | BARTBELTRAN      |
-| Kyler Ayala     | ksimmonsayala@sfsu.edu | Kyler2424        |
-| Andres Pineda   | apineda2@sfsu.edu      | GoldenLazer      |
-| Marcelo Delgado | mdelgado9@sfsu.edu     | marcelodelgado07 |
-| Binrong Zhu     | bzhu2@sfsu.edu         | Binrongz         |
-
-## NO code needs to be stored in the root of your repository. You may rename the application folder if you like to your team's application name. But all source code related to your team's application should be stored inside the application folder.
+## Team
+| Name | Role |
+| --- | --- |
+| Joseph Bowen | Team Lead |
+| Guiran Liu | Backend Lead |
+| Bart Beltran | Frontend Lead |
+| Andres Pineda | GitHub Master & Integration |
+| Kyler Simmons Ayala | Integration & Deployment Engineer |
+| Binrong Zhu | Backend Engineer |
+| Marcelo Delgado | Frontend Engineer |

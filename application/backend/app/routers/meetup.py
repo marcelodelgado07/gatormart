@@ -15,7 +15,7 @@ from app.config.db import get_connection
 
 router = APIRouter(prefix="/api/meetup_requests", tags=["meetup"])
 
-SECRET_KEY = "CHANGE_ME"
+from app.config.settings import JWT_SECRET_KEY as SECRET_KEY
 
 # =============================================================
 # Helper: Verify User Identity from JWT Token

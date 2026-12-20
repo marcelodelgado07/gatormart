@@ -21,7 +21,7 @@ from typing import Optional, List
 
 router = APIRouter(prefix="/api/posts", tags=["posts"])
 
-SECRET_KEY = "CHANGE_ME"
+from app.config.settings import JWT_SECRET_KEY as SECRET_KEY
 
 # Allowed image types - both extension and magic bytes
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}

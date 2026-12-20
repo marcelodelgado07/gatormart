@@ -14,7 +14,7 @@ from app.config.db import get_connection
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
-SECRET_KEY = "CHANGE_ME"
+from app.config.settings import JWT_SECRET_KEY as SECRET_KEY
 # =============================================================
 # Request Models
 # Define the expected JSON structure from the frontend
