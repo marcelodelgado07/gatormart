@@ -46,3 +46,10 @@ npm run dev
 | Kyler Simmons Ayala | Integration & Deployment Engineer |
 | Binrong Zhu | Backend Engineer |
 | Marcelo Delgado | Frontend Engineer |
+
+## My Contributions
+I was a Frontend Engineer on the 7-person team. My main work includes the following:
+- **Messaging UI:** Built the buyer–seller messaging interface in React, including Buying/Selling conversation views, message threads with in-chat meetup requests, and unread-message alerts in the navbar.
+- **API integration:** Replaced the home page's mock listings with live data from the FastAPI backend.
+- **Project setup:** Created the base React template and About page components the team built on.
+- **After the course:** Moved credentials and the JWT secret out of the code into environment variables before publishing.
